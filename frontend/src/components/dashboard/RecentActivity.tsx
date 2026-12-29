@@ -15,14 +15,14 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
             <li key={`${entry.kind}-${entry.id}`} className="py-2 leading-[1.38]">
               {entry.kind === "activity" ? (
                 <p className="line-clamp-4 wrap-anywhere">
-                  <b className="font-semibold">{entry.type}:</b> {entry.description}
+                  <b>{entry.type}:</b> {entry.description}
                 </p>
               ) : (
-                <p className="font-semibold">
+                <p className="font-bold">
                   Moved from {entry.from_stage} to {entry.to_stage}
                 </p>
               )}
-              <p className="text-xs wrap-anywhere text-ink-2">
+              <p className="text-[12px] wrap-anywhere text-ink-2">
                 <Link to={entry.deal ? `/deals/${entry.deal.id}` : `/contacts/${entry.contact?.id}`} className="text-link">
                   {(entry.deal ?? entry.contact)?.name}
                 </Link>

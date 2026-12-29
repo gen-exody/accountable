@@ -22,7 +22,7 @@ export function AppShell() {
               key={to}
               to={to}
               end={to === "/"}
-              className="grid justify-items-center gap-[5px] rounded-xl pt-2.5 pb-[9px] text-[11.5px] font-medium transition-colors hover:text-white aria-[current=page]:bg-green aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+              className="grid justify-items-center gap-[5px] rounded-[12px] pt-2.5 pb-[9px] text-[11.5px] font-medium transition-colors hover:text-white aria-[current=page]:bg-green aria-[current=page]:font-semibold aria-[current=page]:text-ink"
             >
               <Icon aria-hidden className="size-5" />
               <span>{label}</span>

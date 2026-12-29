@@ -74,8 +74,9 @@ export function PipelineBoard({ deals, stages, onAdd, onMove, onReload, whenEmpt
         onDragEnd={handleDragEnd}
       >
         {/* Columns are a whole number of pixels wide. With part of a pixel, the library thinks the cards don't fit in
-            their column, and the arrow keys can't move a card to another one. */}
-        <div className="relative grid min-h-0 flex-1 grid-cols-[repeat(6,round(down,calc((100%-50px)/6),1px))] justify-between">
+            their column, and the arrow keys can't move a card to another one. The gaps are 10px. The 49.9 is because
+            Chrome can work out an exact 209 as a hair under it, and rounding down would then lose a pixel. */}
+        <div className="relative grid min-h-0 flex-1 grid-cols-[repeat(6,round(down,calc((100%-49.9px)/6),1px))] justify-between">
           {stages.map(({ name }) => (
             <PipelineColumn key={name} stage={name} cards={cardsIn(cards, name)} onAdd={onAdd} />
           ))}

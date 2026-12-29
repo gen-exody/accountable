@@ -6,7 +6,7 @@ import { money, wholeDollars } from "@/lib/format";
 export function BoardTotals({ deals }: { deals: Deal[] }) {
   const totals = boardTotals(deals);
   return (
-    <header className="panel flex flex-none items-baseline gap-10 px-5 py-3.5">
+    <header className="panel flex flex-none items-baseline gap-10 px-5 py-3.5 text-[13.5px]">
       <h1 className="mr-auto text-[22px] tracking-[-0.01em]">Pipeline</h1>
       <p>
         Open pipeline

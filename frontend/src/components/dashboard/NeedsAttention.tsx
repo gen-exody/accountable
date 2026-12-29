@@ -48,8 +48,8 @@ export function NeedsAttention({ attention }: { attention: Dashboard["attention"
       )}
       {groups.map(({ key, title, items }) => (
         <section key={key} aria-label={title}>
-          <h3 className="sticky top-0 z-10 bg-panel pt-[7px] pb-[5px] text-[13px]">
-            {title} <span className="num font-normal text-ink-2">{items.filter((item) => !isDone(item)).length}</span>
+          <h3 className="sticky top-0 z-10 bg-panel pt-[7px] pb-[5px] text-[13px] leading-[1.45]">
+            {title} <span className="num text-ink-2">{items.filter((item) => !isDone(item)).length}</span>
           </h3>
           <ul>
             {items.map((item, index) =>
@@ -72,10 +72,10 @@ export function NeedsAttention({ attention }: { attention: Dashboard["attention"
 }
 
 const ROW = "grid grid-cols-[20px_minmax(0,1fr)] gap-[11px] py-[7px] leading-[1.38]";
-const META = "mt-0.5 flex items-baseline justify-between gap-2 text-[12.5px]";
+const META = "mt-0.5 flex justify-between gap-2 text-[12.5px]";
 
 const DueDate = ({ date: due, isOverdue }: { date: string; isOverdue: boolean }) => (
-  <span className={cn("num flex-none text-xs", isOverdue ? "font-semibold text-alert" : "text-ink-2")}>{date(due)}</span>
+  <span className={cn("num flex-none text-[12px]", isOverdue ? "font-semibold text-alert" : "text-ink-2")}>{date(due)}</span>
 );
 
 function FollowUpRow({ activity, due, onChange }: { activity: ActivityEntry; due: ReactNode; onChange: () => void }) {
@@ -85,7 +85,7 @@ function FollowUpRow({ activity, due, onChange }: { activity: ActivityEntry; due
       <DoneButton activity={activity} onChange={onChange} />
       <div className="min-w-0">
         <p className={cn("line-clamp-4 wrap-anywhere", done && "text-ink-2 line-through")}>
-          <b className="font-semibold">{type}:</b> {description}
+          <b>{type}:</b> {description}
         </p>
         <p className={META}>
           <Link to={deal ? `/deals/${deal.id}` : `/contacts/${contact?.id}`} className="text-link min-w-0 wrap-anywhere">
@@ -104,7 +104,7 @@ function LateDealRow({ deal, due }: { deal: Deal; due: ReactNode }) {
       <CircleAlert aria-hidden className="size-5 text-alert" />
       <div className="min-w-0">
         <p className="wrap-anywhere">
-          <Link to={`/deals/${deal.id}`} className="font-semibold underline-offset-3 hover:underline">
+          <Link to={`/deals/${deal.id}`} className="font-bold underline-offset-3 hover:underline">
             {deal.name}
           </Link>{" "}
           is late. Worth <span className="num">{money(deal.value_cents)}</span>.

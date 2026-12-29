@@ -8,10 +8,11 @@ type Step = StageFigure & { next_cents: number };
 
 const Tip = tip<Step>((step) => ({ figure: money(step.value_cents), name: `Reached ${step.stage}` }));
 
-/** One step, centered: as wide as the value that reached it at the top, and as the next step's at the bottom. */
-function StepShape({ y, height, width, parentViewBox, payload, isActive }: BarShapeProps) {
+/** One step, centered between the names and the figures: as wide as the value that reached it at the top, and as the next step's at the bottom. */
+function StepShape({ y, height, width, background, payload, isActive }: BarShapeProps) {
   const { stage, value_cents, next_cents } = payload as Step;
-  const middle = parentViewBox.x + parentViewBox.width / 2;
+  // The background is the row between the two axes. The chart's own box would include their labels.
+  const middle = (background?.x ?? 0) + (background?.width ?? 0) / 2;
   const top = width / 2;
   const bottom = value_cents ? (top * next_cents) / value_cents : 0;
   const corners = [[middle - top, y], [middle + top, y], [middle + bottom, y + height], [middle - bottom, y + height]];

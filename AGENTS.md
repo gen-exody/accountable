@@ -9,3 +9,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Testing
+
+Run `npm test` before you finish a piece of work, and fix what fails. It runs the type check, the frontend unit tests (Vitest), the backend unit tests (pytest) and the end-to-end tests (Playwright), and fails if any of them fails. It needs Google Chrome, and nothing else running.
+
+To run one part, use `npm run test:types`, `test:frontend`, `test:backend` or `test:e2e`.

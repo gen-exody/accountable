@@ -56,6 +56,11 @@ export function ChartPanel({ title, note, table, nothingYet, children }: Props) 
 export const FILL = { responsive: true, style: { width: "100%", height: "100%" } } as const;
 export const BRIEF = { animationDuration: 240 } as const;
 
+/** Recharts puts its own grey on an axis's labels, which a stylesheet can't change. */
+export const AXIS = { axisLine: false, tickLine: false, tick: { fill: "var(--ink-2)" } } as const;
+/** The months below a chart. */
+export const MONTH_AXIS = { ...AXIS, height: 26, tickMargin: 6 } as const;
+
 /** The exact figures under the pointer, or for the bar picked with the arrow keys. */
 export function tip<T>(describe: (row: T) => { figure: string; name: string; more?: string }) {
   return function Tip({ active, payload }: TooltipContentProps) {
@@ -72,4 +77,4 @@ export function tip<T>(describe: (row: T) => { figure: string; name: string; mor
   };
 }
 
-export const BAR_CURSOR = { fill: "rgb(7 59 76 / 0.05)" };
+export const BAR_CURSOR = { fill: "rgb(7 59 76 / 0.05)", stroke: "none" };

@@ -17,7 +17,7 @@ After the first start, Accountable works offline.
 | `npm run dev` | Starts Accountable and prints the address to open |
 | `npm run seed` | Deletes everything and loads fresh sample data |
 | `npm run clear` | Deletes everything and leaves Accountable empty |
-| `npm test` | Runs all the tests, on a database of their own. Needs Google Chrome |
+| `npm test` | Runs all the tests, on a database of their own, and fails if any fails or a `test.only` was left in. Needs Google Chrome |
 
 `seed` and `clear` don't ask first, and what they delete can't be recovered.
 
@@ -30,6 +30,7 @@ After the first start, Accountable works offline.
 - Phases 5 and 6: the tables, the forms, the record pages, activities and timelines.
 - Phases 7 and 8: the pipeline and the dashboard.
 - Phase 9: empty screens, keyboard only, 1,000 contacts, offline, and a walk-through of a salesperson's day in Chrome.
+- The dashboard and the pipeline compared with the chosen mockup in Chrome, at 1440 by 900 and 1280 by 720, and what differed fixed.
 
 ## Still to check, by a person
 

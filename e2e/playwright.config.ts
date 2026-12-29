@@ -5,6 +5,8 @@ import { API_PORT, DATABASE, WEB_PORT } from "./settings";
 export default defineConfig({
   testDir: import.meta.dirname,
   outputDir: path.join(import.meta.dirname, "test-results", String(WEB_PORT)),
+  // A leftover test.only fails the run, instead of quietly skipping every other test
+  forbidOnly: true,
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,

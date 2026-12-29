@@ -38,10 +38,10 @@ export function DoneButton({ activity, onChange }: Props) {
       onClick={() => !save.isPending && void change()}
       className={cn(
         "grid size-5 flex-none place-items-center rounded-full border-2 transition-colors",
-        done ? "border-green-ink bg-green-ink text-white" : "border-field text-transparent hover:border-green-ink hover:text-green-ink",
+        done ? "border-green bg-green text-ink" : "border-field text-transparent hover:border-green-ink",
       )}
     >
-      <Check aria-hidden className="size-3" strokeWidth={3.5} />
+      <Check aria-hidden className="size-[13px]" strokeWidth={3} />
     </button>
   );
 }

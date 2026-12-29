@@ -26,5 +26,7 @@ export default defineConfig({
     environment: "happy-dom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test-setup.ts"],
+    // A leftover test.only fails the run, instead of quietly skipping the file's other tests
+    allowOnly: false,
   },
 });

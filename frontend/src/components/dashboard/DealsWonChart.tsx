@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, LabelList, Tooltip, XAxis, YAxis } from "recharts";
 import type { MonthFigure } from "@/api/types";
-import { BAR_CURSOR, BRIEF, ChartPanel, FILL, tip } from "@/components/dashboard/ChartPanel";
+import { BAR_CURSOR, BRIEF, ChartPanel, FILL, MONTH_AXIS, tip } from "@/components/dashboard/ChartPanel";
 import { labelledMonths } from "@/components/dashboard/RevenueChart";
 import { month } from "@/lib/format";
 import { count } from "@/lib/wording";
@@ -22,7 +22,7 @@ export function DealsWonChart({ months }: { months: MonthFigure[] }) {
     >
       <BarChart {...FILL} data={months} margin={{ top: 20, right: 0, bottom: 0, left: 0 }} barCategoryGap="19%">
         <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis dataKey="month" ticks={labelledMonths(months)} interval={0} tickFormatter={(value) => month(value)} axisLine={false} tickLine={false} height={26} />
+        <XAxis {...MONTH_AXIS} dataKey="month" ticks={labelledMonths(months)} interval={0} tickFormatter={(value) => month(value)} />
         {/* Every bar has its number, so the scale needs none */}
         <YAxis hide domain={[0, most]} ticks={lines} />
         <Tooltip content={Tip} cursor={BAR_CURSOR} isAnimationActive={false} />

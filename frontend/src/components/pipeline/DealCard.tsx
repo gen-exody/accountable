@@ -29,18 +29,18 @@ export const DealCard = memo(function DealCard({ deal, index }: { deal: Deal; in
           )}
         >
           <span className="block text-[13px] font-semibold wrap-anywhere">{deal.name}</span>
-          <span className="block min-h-[1.35em] text-xs wrap-anywhere text-ink-2">{deal.organization_name}</span>
-          <span className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+          <span className="block min-h-[1.35em] text-[12px] wrap-anywhere text-ink-2">{deal.organization_name}</span>
+          <span className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px]">
             <span className="num text-[13px] font-semibold">{money(deal.value_cents)}</span>
             {deal.is_late && <LateBadge />}
           </span>
-          <span className="num mt-[7px] grid grid-cols-[1fr_34px] items-center gap-2 text-right text-xs">
+          <span className="num mt-[7px] grid grid-cols-[1fr_34px] items-center gap-2 text-right text-[12px]">
             <span className="block h-1.5 overflow-hidden rounded-[3px]" style={{ background: tint(color, 26) }}>
               <span className="block h-full" style={{ width: percent(deal.probability), background: color }} />
             </span>
             {percent(deal.probability)}
           </span>
-          <span className="num block text-xs text-ink-2">{date(deal.close_date)}</span>
+          <span className="num block text-[12px] text-ink-2">{date(deal.close_date)}</span>
         </Link>
       )}
     </Draggable>
