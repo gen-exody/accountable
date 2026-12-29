@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* The brand's colors, with the darkened shades from docs/spec.md */
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-2: #456c79;
+  --grid: #dfe7ea;
+  --green: #06d6a0;
+  --green-ink: #037d5d;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --link: #0f7698;
+  --alert: #d91342;
+  --mist: #cdd8db;
+  --field: #7c97a0;
+
+  /* The names shadcn/ui uses */
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--panel);
+  --card-foreground: var(--ink);
+  --popover: var(--panel);
+  --popover-foreground: var(--ink);
+  --primary: var(--green);
+  --primary-foreground: var(--ink);
+  --secondary: #e3ebed;
+  --secondary-foreground: var(--ink);
+  --muted: var(--page);
+  --muted-foreground: var(--ink-2);
+  --accent: #e3f1f5;
+  --accent-foreground: var(--ink);
+  --destructive: var(--alert);
+  --border: var(--grid);
+  --input: var(--field);
+  --ring: var(--cerulean);
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-grid: var(--grid);
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
+  --color-marigold: var(--marigold);
+  --color-coral: var(--coral);
+  --color-cerulean: var(--cerulean);
+  --color-link: var(--link);
+  --color-alert: var(--alert);
+  --color-mist: var(--mist);
+  --color-field: var(--field);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-page text-ink antialiased;
+    min-width: 1280px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Money, percentages, counts and dates */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .panel {
+    @apply rounded-xl bg-panel;
+  }
+  .text-link {
+    @apply font-medium text-link underline-offset-3 hover:underline;
+  }
+  .chart text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: -0.02em;
+    fill: var(--ink-2);
+  }
+  .chart text.strong,
+  .chart .strong text {
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--ink);
+    /* Keeps a figure readable where it crosses a line */
+    paint-order: stroke;
+    stroke: var(--panel);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .chart text.name {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    fill: var(--ink);
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mist) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

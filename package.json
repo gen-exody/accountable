@@ -1,0 +1,28 @@
+{
+  "name": "accountable-root",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "uv run python -I -m accountable.commands seed",
+    "clear": "uv run python -I -m accountable.commands clear",
+    "test": "npm run test:types && npm run test:frontend && npm run test:backend && npm run test:e2e",
+    "test:types": "tsc -p frontend && tsc -p e2e",
+    "test:frontend": "npm run test --workspace frontend",
+    "test:backend": "uv run python -I -m pytest",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

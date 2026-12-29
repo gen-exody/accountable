@@ -1,8 +1,38 @@
-No code has been written yet.
+# Status
+
+The MVP is built: all nine phases of `docs/plan.md` are done.
+
+## Starting it for the first time
+
+1. Install [Node.js](https://nodejs.org) 24 or later, and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. In this folder, run `npm run dev`. The first time, it downloads the packages, which needs the internet, and loads the sample data.
+3. Open the address it prints, http://localhost:5173. Press Ctrl+C to stop it.
+
+After the first start, Accountable works offline.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts Accountable and prints the address to open |
+| `npm run seed` | Deletes everything and loads fresh sample data |
+| `npm run clear` | Deletes everything and leaves Accountable empty |
+| `npm test` | Runs all the tests, on a database of their own. Needs Google Chrome |
+
+`seed` and `clear` don't ask first, and what they delete can't be recovered.
+
+**Before a demo, run `npm run seed` on the day.** The sample data's dates are set around the day it's loaded, so a month later most of its deals are late.
 
 ## Done
 
-- The intent, `docs/intent.md`, reviewed and clarified.
-- The spec, `docs/spec.md`, with the requirements and the design. All its concerns are settled, including the intent's open question about reopening closed deals.
-- Three mockups of the dashboard and pipeline, in `docs/mockups/`, each with screenshots. The choice is mockup 2, One screen, recorded in the spec with the reasons.
-- The plan, `docs/plan.md`: the files, the order of work in nine phases, the risks and the tests. It lists nine points to add to the spec when the build starts.
+- Phases 1 and 2: the app starts with one command, and the drag-and-drop trial.
+- Phases 3 and 4: the database, the business rules, the sample data and the API.
+- Phases 5 and 6: the tables, the forms, the record pages, activities and timelines.
+- Phases 7 and 8: the pipeline and the dashboard.
+- Phase 9: empty screens, keyboard only, 1,000 contacts, offline, and a walk-through of a salesperson's day in Chrome.
+
+## Still to check, by a person
+
+- The four commands on a Mac and on Windows. So far they've only run on Linux (WSL).
+- Someone who hasn't seen Accountable starts it from this file alone.
+- The look of each screen, and a full walk-through, before the MVP is called done.

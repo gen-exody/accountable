@@ -1,0 +1,196 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRef } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
+import { useRecords, useSave, useStages } from "@/api/hooks";
+import type { Deal, Stage, StageName } from "@/api/types";
+import { Field, FormDialog } from "@/components/FormDialog";
+import { LateBadge } from "@/components/LateBadge";
+import { RecordPicker } from "@/components/RecordPicker";
+import { StageLabel } from "@/components/StageLabel";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { changedFields } from "@/lib/changes";
+import { today, typedDollars } from "@/lib/format";
+import { showProblems } from "@/lib/save-form";
+import { dealSchema } from "@/lib/schemas";
+import { applyStage, isOpen } from "@/lib/stages";
+
+type Props = { deal?: Deal; /** The stage a new deal starts at. */ stage?: StageName; onClose: () => void };
+
+/** Adds a deal, or edits the one it's given. Waits for the stages, which have the usual probabilities (D2). */
+export function DealForm(props: Props) {
+  const { data: stages } = useStages();
+  return stages ? <DealFormDialog {...props} stages={stages} /> : null;
+}
+
+function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Props & { stages: Stage[] }) {
+  const organizations = useRecords("organizations");
+  const contacts = useRecords("contacts");
+  const save = useSave<Deal>("deals");
+  const form = useForm({
+    resolver: zodResolver(dealSchema),
+    defaultValues: {
+      name: deal?.name ?? "",
+      value: deal ? typedDollars(deal.value_cents) : "",
+      stage: deal?.stage ?? firstStage,
+      probability: String(deal?.probability ?? stages.find(({ name }) => name === firstStage)?.probability ?? 0),
+      close_date: deal?.close_date ?? (isOpen(firstStage) ? "" : today()),
+      organization_id: deal?.organization_id ?? null,
+      main_contact_id: deal?.main_contact_id ?? null,
+    },
+  });
+  const { errors, isSubmitted } = form.formState;
+  const [stage, closeDate] = useWatch({ control: form.control, name: ["stage", "close_date"] });
+  // The date that comes back when an open stage is picked again (D5)
+  const expectedDate = useRef(deal?.expected_close_date ?? "");
+
+  /** The probability, the close date and its label change as soon as a stage is picked, and can be changed again. */
+  function pickStage(picked: StageName) {
+    const typed = form.getValues();
+    if (isOpen(typed.stage)) expectedDate.current = typed.close_date;
+    const before = {
+      stage: typed.stage,
+      probability: Number(typed.probability),
+      close_date: typed.close_date,
+      expected_close_date: expectedDate.current,
+      is_late: false,
+    };
+    // Back at the saved stage nothing has changed, so what was saved comes back
+    const after =
+      picked === deal?.stage
+        ? { probability: deal.probability, close_date: isOpen(picked) ? expectedDate.current : deal.close_date }
+        : applyStage(before, picked, stages, today());
+    form.setValue("stage", picked);
+    form.setValue("probability", String(after.probability), { shouldValidate: isSubmitted });
+    form.setValue("close_date", after.close_date, { shouldValidate: isSubmitted });
+  }
+
+  const submit = form.handleSubmit(async (edited) => {
+    try {
+      let values: object = edited;
+      if (deal) {
+        const { stage, probability, close_date } = edited;
+        // With a new stage, the backend would set these two itself unless they're sent
+        values = { ...changedFields<typeof edited>(deal, edited), ...(stage !== deal.stage && { probability, close_date }) };
+      }
+      const saved = await save.mutateAsync({ id: deal?.id, values });
+      toast.success(`${saved.name} ${deal ? "saved" : "added"}`);
+      onClose();
+    } catch (error) {
+      showProblems(form, error, { value_cents: "value" });
+    }
+  });
+
+  const isLate = isOpen(stage) && closeDate !== "" && closeDate < today();
+
+  return (
+    <FormDialog
+      title={deal ? "Edit deal" : "Add deal"}
+      action={deal ? "Save" : "Add deal"}
+      isSaving={save.isPending}
+      problem={errors.root?.message}
+      onSubmit={submit}
+      onClose={onClose}
+    >
+      <Field label="Name" error={errors.name?.message}>
+        {(control) => <Input {...control} autoComplete="off" {...form.register("name")} />}
+      </Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Stage" error={errors.stage?.message}>
+          {(control) => (
+            <Controller
+              control={form.control}
+              name="stage"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={(picked) => pickStage(picked as StageName)}>
+                  <SelectTrigger {...control} ref={field.ref} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {stages.map(({ name }) => (
+                      <SelectItem key={name} value={name}>
+                        <StageLabel stage={name} />
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          )}
+        </Field>
+        <Field label="Probability (%)" error={errors.probability?.message}>
+          {(control) => (
+            <Input
+              {...control}
+              inputMode="numeric"
+              autoComplete="off"
+              className="num read-only:bg-page read-only:text-ink-2"
+              // Won is always 100% and Lost always 0% (D3)
+              readOnly={!isOpen(stage)}
+              {...form.register("probability")}
+            />
+          )}
+        </Field>
+        <Field label="Value (US$)" error={errors.value?.message}>
+          {(control) => (
+            <Input {...control} inputMode="decimal" autoComplete="off" className="num" {...form.register("value")} />
+          )}
+        </Field>
+        <Field
+          label={isOpen(stage) ? "Expected close date" : "Close date"}
+          note={isLate && <LateBadge />}
+          error={errors.close_date?.message}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              type="date"
+              className="num"
+              max={isOpen(stage) ? "9999-12-31" : today()}
+              {...form.register("close_date")}
+            />
+          )}
+        </Field>
+      </div>
+      <Field label="Organization" note="Optional" error={errors.organization_id?.message}>
+        {(control) => (
+          <Controller
+            control={form.control}
+            name="organization_id"
+            render={({ field }) => (
+              <RecordPicker
+                control={control}
+                options={organizations.data}
+                value={field.value}
+                valueName={deal?.organization_name}
+                noneLabel="No organization"
+                searchLabel="Search organizations"
+                onChange={field.onChange}
+              />
+            )}
+          />
+        )}
+      </Field>
+      <Field label="Main contact" note="Optional" error={errors.main_contact_id?.message}>
+        {(control) => (
+          <Controller
+            control={form.control}
+            name="main_contact_id"
+            render={({ field }) => (
+              <RecordPicker
+                control={control}
+                options={contacts.data?.map(({ id, name, organization_name }) => ({ id, name, detail: organization_name }))}
+                value={field.value}
+                valueName={deal?.main_contact_name}
+                noneLabel="No main contact"
+                searchLabel="Search contacts"
+                onChange={field.onChange}
+              />
+            )}
+          />
+        )}
+      </Field>
+    </FormDialog>
+  );
+}

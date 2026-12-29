@@ -16,7 +16,7 @@ None open. These were raised with the first draft and are settled:
 | Sample data goes stale | Run `npm run seed` on the day of a demo | S6 |
 | The first start needs some setup | Node.js and uv are installed first, and `npm run dev` does the rest | Starting, resetting and clearing |
 | The intent asks for a command to clear the data, and the stack document has none | `npm run clear` | Starting, resetting and clearing |
-| The drag-and-drop library hasn't had a release for a while | Use it, and try it out early in the build | Frontend libraries |
+| The drag-and-drop library hasn't had a release for a while | Use it. It was tried early in the build and works | Frontend libraries |
 
 ## Requirements
 
@@ -40,7 +40,7 @@ The numbers are for the plan and the tests to refer to.
 | A3 | Adding and editing happen in a dialog over the current screen. A problem with a field is explained next to that field, and nothing typed is lost. |
 | A4 | After a save or delete, a short message confirms it, and every figure and list on the screen is up to date. |
 | A5 | If a change can't be saved, the screen goes back to the saved state and says what went wrong. If the backend can't be reached, the screen says so and offers "Try again". |
-| A6 | With no data, each screen looks finished, says what belongs there and has a button to add the first record. |
+| A6 | With no data, each screen looks finished, says what belongs there and has a button to add the first record. On the dashboard, the opening line becomes "Add your first deal to see how sales are going.", with the buttons "Add deal" and "Add contact", and each panel stays in place with a short message of its own. |
 | A7 | An address for a record that doesn't exist shows "We couldn't find that contact" (or organization, or deal) and a link back to the list. |
 | A8 | Everything can be done with the keyboard, including moving a card on the pipeline. |
 | A9 | If the same record is edited in two browser tabs, the last save wins. |
@@ -82,7 +82,7 @@ The numbers are for the plan and the tests to refer to.
 |---|---|
 | D1 | A deal's page shows its details, with links to its organization and main contact, and its timeline. |
 | D2 | When a deal's stage changes, its probability becomes the new stage's usual one. In the form this happens as soon as the stage is picked, and it can be changed again before saving. |
-| D3 | A probability set by hand stays until the stage changes. Won is always 100% and Lost always 0%. |
+| D3 | A probability set by hand stays until the stage changes. Won is always 100% and Lost always 0%: the form doesn't let it be changed, and the backend sets it whatever it's sent. |
 | D4 | When a deal becomes Won or Lost, its close date becomes today. This includes a move from one to the other. |
 | D5 | When a closed deal goes back to an open stage, the expected close date it had before comes back, with no question asked. If that date has passed, the deal is late straight away. |
 | D6 | When a deal is Won, its main contact's status becomes customer. The same happens when a won deal is given a different main contact. Reopening the deal doesn't change the status back. |
@@ -159,14 +159,14 @@ Only the required fields must be filled in. Spaces at the start and end are remo
 | | Organization | Optional, picked from a list you can search |
 | | Status | Lead, Qualified or Customer. Starts as Lead |
 | Deal | Name | Required, up to 200 characters |
-| | Value | Required, US dollars and cents, 0 or more |
+| | Value | Required, US dollars and cents, from 0 to $1,000,000,000 |
 | | Close date | Required. Labelled "Expected close date" for an open deal and "Close date" for a closed one, where it starts as today |
 | | Stage | Starts as New, or as the pipeline column it was added from |
 | | Probability | Whole number from 0 to 100. Starts at the stage's usual one |
 | | Organization, Main contact | Optional, each picked from a list you can search. The contact can belong to a different organization |
 | Activity | Type | Note, Call or Email. Starts as Note |
 | | Description | Required, up to 5,000 characters |
-| | When it happened | Required, starts as now, not in the future |
+| | When it happened | Required, starts as now, not in the future. The backend allows five minutes, because the clocks of the browser and the backend can differ slightly |
 | | Follow-up date | Optional |
 | | Done | Only when there's a follow-up date |
 
@@ -278,7 +278,7 @@ The fonts are packaged with the app, not loaded from Google's servers, so they w
 
 ### Layout
 
-- Made for screens 1280px wide and up. All six pipeline columns fit at 1440px. Below that, the board scrolls sideways.
+- Made for screens 1280px wide and up. All six pipeline columns fit from 1280px. In a narrower window the whole page scrolls sideways, not the board, because the drag-and-drop library doesn't support a scrolling column inside a scrolling board.
 - A dragged card lifts and follows the pointer, the other cards make room, and the column under it is highlighted.
 - Movement is brief (under 250ms) and is turned off when the computer is set to reduce motion.
 
@@ -286,7 +286,7 @@ The fonts are packaged with the app, not loaded from Google's servers, so they w
 
 - Plain business English, short labels, no exclamation marks and no emojis.
 - Buttons say what they do: "Add contact", "Save", "Delete".
-- Money looks like `$12,500`, with cents only when there are some. Charts and cards may shorten large amounts, such as `$1.2M`. Dates look like `Dec 28, 2026`.
+- Money looks like `$12,500`, with cents only when there are some. Expected revenue is always shown in whole dollars, with half a dollar rounded up. Charts and cards may shorten large amounts, such as `$1.2M`. Dates look like `Dec 28, 2026`.
 - Empty screens say what to do next: "No contacts yet. Add the first person you deal with."
 
 ## Design: technical
@@ -482,7 +482,7 @@ Use the current version of each at build time, recorded in `package-lock.json`. 
 | Icons | Lucide |
 | Fonts | Fontsource packages |
 
-`@hello-pangea/dnd` is made for boards like this one and supports React 19, but its last release was in February 2025. Try it out early in the build, before the rest of the pipeline depends on it. If it doesn't work, the alternative is `@dnd-kit/core`.
+`@hello-pangea/dnd` is made for boards like this one and supports React 19, but its last release was in February 2025. It was tried early in the build, in the real layout, and works: by mouse and keyboard, with long columns, slow saves and React's strict mode. It needs three things: only the columns scroll, never the board; each column is a whole number of pixels wide, or the arrow keys can't move a card to another column; and the board keeps its own copy of the cards. If it stops working, the alternative is `@dnd-kit/react`, the active successor to `@dnd-kit/core`, though still before version 1.0.
 
 ### Data
 
@@ -518,13 +518,14 @@ Five tables. IDs are whole numbers, and every table has a `created_at` time.
 | `/api/stages` | GET | The stages, in order, with their usual probabilities |
 | `/api/organizations`, `/api/contacts`, `/api/deals` | GET, POST | List all, add one |
 | `/api/organizations/{id}`, `/api/contacts/{id}`, `/api/deals/{id}` | GET, PATCH, DELETE | One record with its linked records, timeline and the counts for the delete message; edit; delete |
-| `/api/deals/{id}/move` | POST | Move a card: the new `stage`, and `before_deal_id`, the card it goes above (none for the end of the column) |
+| `/api/deals/{id}/move` | POST | Move a card: the new `stage`, and `before_deal_id`, the card it goes above (none for the end of the column). If that card has since left the column, which can happen with two tabs open, the move is refused with a message and the board loads again |
 | `/api/activities` | POST | Log an activity |
 | `/api/activities/{id}` | PATCH, DELETE | Edit, mark done or delete |
 
 - The lists return every record, and the browser does the searching, sorting and filtering.
 - The pipeline uses the deals list. Its totals are worked out in the browser from the cards, which is how they change at once (P5). The dashboard's are worked out in the backend, and a test checks that the two agree (B10).
 - When an edit changes a deal's stage, the rules set the probability and close date, unless the request includes its own.
+- A deal from the API also has `expected_close_date`, which can only be read. The form and the board use it to show the date that comes back when a deal reopens (D5), before anything is saved.
 - A field that breaks a rule returns 422 with the name of the field. A record that doesn't exist returns 404.
 
 ### The database file
