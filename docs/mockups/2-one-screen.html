@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 2, One screen: Accountable</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* The whole business on one 1440 by 900 screen. Lists scroll inside their panels, the page never does. */
+body { font-size: 13.5px; }
+.app { display: grid; grid-template-columns: 96px 1fr; height: 100vh; }
+
+.rail { background: var(--ink); color: var(--mist); padding: 18px 9px; display: flex; flex-direction: column; gap: 22px; }
+.wordmark { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; text-align: center; color: #FFFFFF; padding: 8px 0 2px; }
+.rail nav { display: grid; gap: 6px; }
+.rail nav a { display: grid; justify-items: center; gap: 5px; padding: 10px 0 9px; border-radius: 12px; font-size: 11.5px; font-weight: 500; }
+.rail nav a .icon { width: 20px; height: 20px; }
+.rail nav a:hover { color: #FFFFFF; text-decoration: none; }
+.rail nav a[aria-current] { background: var(--green); color: var(--ink); font-weight: 600; }
+
+main { padding: 18px 20px 20px; min-width: 0; min-height: 0; display: grid; gap: 14px; }
+.panel { background: var(--panel); border-radius: 14px; padding: 16px 18px; min-height: 0; min-width: 0; }
+.panel h2 { font-size: 14.5px; }
+
+/* Dashboard */
+#dashboard main { grid-template-rows: auto auto minmax(0, 1fr); height: 100vh; }
+.opening { font: 400 31px/1.15 var(--serif); }
+.figures { display: grid; grid-template-columns: 1.25fr 0.9fr 1.25fr 1.25fr; padding: 14px 20px; }
+.figures .value { font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.05em; }
+.figures .line { display: flex; align-items: baseline; gap: 10px; }
+.grid { display: grid; grid-template-columns: 348px 1fr 1fr 252px; grid-template-rows: 1fr 1fr; gap: 14px; min-height: 0; }
+@media (max-width: 1400px) { .grid { grid-template-columns: 300px 1fr 1fr 212px; } }
+.tall { grid-row: 1 / 3; display: flex; flex-direction: column; padding: 16px 0 0; }
+.tall h2 { padding: 0 18px 8px; }
+.scroll { overflow-y: auto; min-height: 0; padding: 0 18px 14px; scrollbar-width: thin; scrollbar-color: var(--mist) transparent; }
+.grid .r1 { grid-row: 1; } .grid .r2 { grid-row: 2; }
+.grid .c2 { grid-column: 2; } .grid .c3 { grid-column: 3; } .grid .c4 { grid-column: 4; }
+.panel.fig { display: flex; flex-direction: column; }
+.panel.fig .chart { flex: 1; min-height: 0; margin-top: 8px; }
+
+.group { position: sticky; top: 0; background: var(--panel); font-size: 13px; font-weight: 600; padding: 7px 0 5px; }
+.task { display: grid; grid-template-columns: 20px 1fr; gap: 11px; padding: 7px 0; line-height: 1.38; }
+.task .done { width: 20px; height: 20px; }
+.task .late-mark { color: var(--alert); width: 20px; height: 20px; }
+.task .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; font-size: 12.5px; }
+.task .meta a { color: var(--link); font-weight: 500; }
+.task .meta .num { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.task .meta .num.red { color: var(--alert); font-weight: 600; }
+
+.recent li { padding: 8px 0; line-height: 1.38; font-size: 13px; }
+.recent .sub { font-size: 12px; color: var(--ink-2); }
+.recent .sub a { color: var(--link); font-weight: 500; }
+
+/* Pipeline: lanes in a pale tint of their stage, compact cards, probability as a bar */
+#pipeline main { grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
+.boardhead { display: flex; align-items: baseline; gap: 40px; padding: 14px 20px; }
+.boardhead h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin-right: auto; }
+.boardhead .num { font-size: 22px; font-weight: 600; margin-left: 8px; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(186px, 1fr)); gap: 10px; min-height: 0; overflow-x: auto; }
+.col { border-radius: 14px; padding: 12px 8px 0; display: flex; flex-direction: column; min-height: 0; }
+.colhead { padding: 0 6px 10px; }
+.colhead .title { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.colhead .title .num { font-weight: 500; font-size: 13px; }
+.colhead .add { margin-left: auto; width: 24px; height: 24px; border-radius: 7px; background: var(--panel); display: grid; place-items: center; }
+.colhead .add .icon { width: 15px; height: 15px; }
+.colhead .sums { font-size: 12px; line-height: 1.5; margin-top: 4px; }
+.colhead .sums b { font-weight: 600; font-size: 13px; }
+.cards { overflow-y: auto; display: grid; gap: 7px; align-content: start; padding-bottom: 10px; scrollbar-width: none; }
+.card { background: var(--panel); border-radius: 9px; padding: 9px 11px 10px; display: block; cursor: grab; line-height: 1.35; }
+.card:hover { text-decoration: none; }
+.card b { display: block; font-weight: 600; font-size: 13px; }
+.card .org { font-size: 12px; color: var(--ink-2); }
+.card .row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-top: 6px; }
+.card .row strong { font-weight: 600; font-size: 13px; }
+.meter { display: grid; grid-template-columns: 1fr 34px; align-items: center; gap: 8px; margin-top: 7px; font-size: 12px; text-align: right; }
+.meter span:first-child { height: 6px; border-radius: 3px; overflow: hidden; display: block; }
+.meter i { display: block; height: 100%; }
+</style>
+</head>
+<body>
+
+<section class="screen" id="dashboard">
+  <div class="app">
+    <div class="rail"><p class="wordmark">Accountable</p><nav aria-label="Sections"></nav></div>
+    <main>
+      <h1 class="opening"></h1>
+      <section class="panel figures" id="figures" aria-label="Sales figures"></section>
+      <div class="grid">
+        <section class="panel tall"><h2>Needs attention</h2><div class="scroll" id="agenda" tabindex="0"></div></section>
+        <section class="panel fig c2 r1"><h2>Revenue won</h2><div class="chart" id="line"></div></section>
+        <section class="panel fig c3 r1"><h2>Sales funnel</h2><div class="chart" id="funnel"></div></section>
+        <section class="panel fig c2 r2"><h2>Deals won</h2><div class="chart" id="bars"></div></section>
+        <section class="panel fig c3 r2"><h2>Open pipeline by stage</h2><p class="key">The solid part is expected revenue</p><div class="chart" id="open"></div></section>
+        <section class="panel tall c4"><h2>Recent activity</h2><ul class="scroll recent" id="recent" tabindex="0"></ul></section>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="screen" id="pipeline">
+  <div class="app">
+    <div class="rail"><p class="wordmark">Accountable</p><nav aria-label="Sections"></nav></div>
+    <main>
+      <header class="panel boardhead" id="boardhead"></header>
+      <div class="board" id="board"></div>
+    </main>
+  </div>
+</section>
+
+<script src="shared/icons.js"></script>
+<script src="shared/data.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const colorOf = (stage) => STAGES.find((s) => s.name === stage).color;
+document.querySelectorAll("nav").forEach((n) => (n.innerHTML = NAV));
+document.querySelector(".opening").textContent = OPENING_LINE;
+
+$("figures").innerHTML = [
+  ["Revenue won this month", money(thisMonth.revenue), `Last month <span class="num">${money(lastMonth.revenue)}</span>`],
+  ["Deals won this month", thisMonth.count, `Last month <span class="num">${lastMonth.count}</span>`],
+  ["Open pipeline", money(total(openDeals)), `<span class="num">${openDeals.length}</span> deals`],
+  ["Expected revenue", money(expected(openDeals)), "Value times probability"],
+].map(([label, value, note]) => `<div><p>${label}</p><p class="line"><span class="num value">${value}</span><span class="muted">${note}</span></p></div>`).join("");
+
+$("agenda").innerHTML = [["overdue", "Overdue"], ["today", "Today"], ["coming", "Coming up"]].map(([key, label]) => `
+  <h3 class="group">${label} <span class="num muted">${ATTENTION[key].length}</span></h3>
+  <ul>${ATTENTION[key].map((x) => `
+    <li class="task">
+      ${x.type === "late" ? `<svg class="icon late-mark" viewBox="0 0 24 24" aria-hidden="true">${ICONS.late}</svg>` : doneButton(x.text)}
+      <div>${x.type === "late" ? `<a href="#"><b>${x.text}</b></a> is late. Worth <span class="num">${money(x.value)}</span>.` : `<b>${TYPE_NAME[x.type]}:</b> ${x.text}`}
+        <p class="meta">${x.type === "late" ? `<span class="muted">${x.about}</span>` : `<a href="#">${x.about}</a>`}<span class="num ${key === "overdue" ? "red" : ""}">${longDate(x.date)}</span></p></div>
+    </li>`).join("")}</ul>`).join("");
+
+$("recent").innerHTML = RECENT.map(([type, text, about, when]) => `
+  <li>${type === "move" ? `<b>${text}</b>` : `<b>${TYPE_NAME[type]}:</b> ${text}`}<p class="sub"><a href="#">${about}</a>, ${when}</p></li>`).join("");
+
+/* A centered funnel: each step's width is the value that reached it */
+function funnel(el) {
+  const w = el.clientWidth, h = el.clientHeight, left = 92, right = 62, step = h / 5, full = w - left - right, mid = left + full / 2;
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Value that reached each stage">${FUNNEL.map((f, i) => {
+    const next = FUNNEL[i + 1] ?? f, a = (full * f.value) / FUNNEL[0].value, b = (full * next.value) / FUNNEL[0].value, y = step * i;
+    return `<polygon points="${mid - a / 2},${y + 1} ${mid + a / 2},${y + 1} ${mid + b / 2},${y + step - 1} ${mid - b / 2},${y + step - 1}" fill="${f.color}" data-tip="${f.name}: ${money(f.value)}"/>
+      <text class="name" x="0" y="${y + step / 2 + 4}">${f.name}</text>
+      <text class="strong" x="${w}" y="${y + step / 2 + 4}" text-anchor="end">${short(f.value)}</text>`; }).join("")}</svg>`;
+}
+
+/* Upright bars: full height is the total, the solid part is expected revenue */
+function openChart(el) {
+  const w = el.clientWidth, h = el.clientHeight, t = 22, b = 40, step = w / 4, bw = step * 0.62, max = Math.max(...OPEN.map((s) => total(inStage(s))));
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Total and expected revenue for each open stage">${OPEN.map((s, i) => {
+    const deals = inStage(s), x = step * i + (step - bw) / 2, k = (h - t - b) / max, a = total(deals) * k, e = expected(deals) * k, base = h - b, mid = x + bw / 2;
+    return `<g data-tip="${s}: ${money(total(deals))}, ${money(expected(deals))} expected">
+      <path d="M${x},${base} V${base - a + 5} q0,-5 5,-5 h${bw - 10} q5,0 5,5 V${base} z" style="fill:${tint(colorOf(s))}"/>
+      <rect x="${x}" y="${base - e}" width="${bw}" height="${e}" fill="${colorOf(s)}"/></g>
+      <text class="strong" x="${mid}" y="${base - a - 7}" text-anchor="middle">${short(total(deals))}</text>
+      <text class="name" style="font-size:${step < 78 ? 11 : 13}px" x="${mid}" y="${base + 17}" text-anchor="middle">${s}</text>
+      <text x="${mid}" y="${base + 34}" text-anchor="middle">${short(expected(deals))}</text>`; }).join("")}</svg>`;
+}
+
+$("boardhead").innerHTML = `<h1>Pipeline</h1>
+  <p>Open pipeline<span class="num">${money(total(openDeals))}</span></p>
+  <p>Expected revenue<span class="num">${money(expected(openDeals))}</span></p>`;
+$("board").innerHTML = STAGES.map(({ name, color }) => { const deals = inStage(name); return `
+  <section class="col" style="background:${tint(color, name === "Won" ? 16 : name === "Lost" ? 55 : 26)}">
+    <header class="colhead">
+      <h2 class="title">${stageDot(name)}${name} <span class="num">${deals.length}</span><button class="add" aria-label="Add a deal to ${name}" title="Add deal">${icon("plus")}</button></h2>
+      <p class="sums"><b class="num">${money(total(deals))}</b><br><span class="num">${money(expected(deals))}</span> expected</p>
+    </header>
+    <div class="cards">${deals.map((d) => `
+      <a class="card" href="#"><b>${d.name}</b><p class="org">${d.org}</p>
+        <p class="row"><strong class="num">${money(d.value)}</strong>${d.late ? '<span class="badge late">Late</span>' : ""}</p>
+        <p class="meter num"><span style="background:${tint(color, 26)}"><i style="width:${d.probability}%;background:${color}"></i></span><span>${d.probability}%</span></p>
+        <p class="org num">${longDate(d.date)}</p></a>`).join("")}</div>
+  </section>`; }).join("");
+
+start(() => {
+  lineChart($("line"), { height: $("line").clientHeight, every: 2 });
+  barChart($("bars"), { height: $("bars").clientHeight, every: 2 });
+  funnel($("funnel"));
+  openChart($("open"));
+});
+</script>
+</body>
+</html>

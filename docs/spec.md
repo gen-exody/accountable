@@ -196,7 +196,36 @@ All four work the same on Mac, Linux and Windows. `seed` and `clear` run straigh
 
 ## Design: look and feel
 
-The `brand` skill decides. This section applies it to this product. The next step is mockups, which settle the layout of the dashboard and pipeline within these rules.
+The `brand` skill decides. This section applies it to this product.
+
+### Chosen look
+
+Of the three mockups in `docs/mockups/`, the choice is **mockup 2, One screen**. The app should look like it.
+
+- The mockup: `2-one-screen.html`, with its styles and data in `shared/`
+- Screenshots at 1440 by 900: `2-one-screen-dashboard.png` and `2-one-screen-pipeline.png`
+
+Why:
+
+- It's the only one that shows what needs doing and all four charts on the first screen, and those are the intent's two most important outcomes: a striking first impression, and knowing exactly what needs doing today.
+- The narrow sidebar leaves room for all six pipeline columns.
+- The tinted columns and probability bars make each stage, and how likely each deal is, easy to see at a glance.
+
+Its weak spot is that it's dense, and a long task list scrolls inside its panel. The opening line always gives the number of tasks due and overdue, and each group's heading stays in view while its tasks scroll.
+
+What it settles:
+
+| Part | Design |
+|---|---|
+| Navigation | A 96px Midnight sidebar on every page, with the name at the top and an icon above each section's label. The current section is Sea Green. |
+| Dashboard | From the top: the opening line, then the four figures in one panel. Below them, Needs attention on the left, Recent activity on the right, and the four charts two by two in between: revenue won and the sales funnel, then deals won and the open pipeline. |
+| Dashboard height | It fills the window and the page doesn't scroll. The charts grow and shrink to fit, and the two lists scroll inside their panels. In a window less than 720px high, the page scrolls instead. |
+| Sales funnel | Centered, with the stage's name on the left and its value on the right. |
+| Open pipeline by stage | Upright bars, with the total above and the expected revenue below the stage's name. |
+| Pipeline | One panel across the top with the board's totals. Below it, each column is a pale tint of its stage's color, down to the bottom of the window. |
+| Pipeline card | Compact, in this order: name, organization, value with the "Late" badge, probability as a bar and a number, close date. |
+
+The mockup doesn't show the tables, the record pages, the forms, the empty screens or a card being dragged. They use the same sidebar, panels, type and spacing. Mockups 1 and 3 are kept only for reference.
 
 ### Fonts
 
@@ -214,6 +243,8 @@ The fonts are packaged with the app, not loaded from Google's servers, so they w
 |---|---|
 | Page background | `#F0F4F5` |
 | Panels, cards and dialogs | White, rounded, no outline |
+| Sidebar | Midnight `#073B4C`, Sea Mist `#CDD8DB` text. The current section is Sea Green with Midnight text |
+| Pipeline columns | The stage's color mixed with white: 26% for the open stages, 16% for Won, 55% for Lost |
 | Text | Midnight `#073B4C` |
 | Secondary text | `#456C79` |
 | Main button | Sea Green `#06D6A0`, Midnight text |
