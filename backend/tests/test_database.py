@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 import pytest
-from conftest import TODAY
+from conftest import ADDRESS, TODAY
 from fastapi.testclient import TestClient
 from sqlalchemy import insert, inspect
 from sqlalchemy.exc import IntegrityError
@@ -91,7 +91,7 @@ def test_seed_replaces_everything():
 
 def test_seed_works_while_the_app_is_running(database):
     """Another process does it while this one has a connection open, as with `npm run seed`."""
-    with TestClient(app) as client:
+    with TestClient(app, ADDRESS) as client:
         client.delete("/api/organizations/1")
         assert len(client.get("/api/organizations").json()) == 14
         done = subprocess.run([sys.executable, "-I", "-m", "accountable.commands", "seed"], capture_output=True, text=True)

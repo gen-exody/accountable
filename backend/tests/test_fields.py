@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 import pytest
-from conftest import days
+from conftest import ADDRESS, days
 from fastapi.testclient import TestClient
 
 from accountable import clock
@@ -16,7 +16,7 @@ DEAL = {"name": "Dock cameras", "value_cents": 100, "close_date": "2027-01-06"}
 @pytest.fixture
 def client():
     setup.clear()
-    with TestClient(app) as client:
+    with TestClient(app, ADDRESS) as client:
         yield client
 
 

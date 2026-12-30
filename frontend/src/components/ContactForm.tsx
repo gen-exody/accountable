@@ -94,10 +94,12 @@ export function ContactForm({ contact, onClose }: { contact?: Contact; onClose: 
             render={({ field }) => (
               <RecordPicker
                 control={control}
+                query={organizations}
                 options={organizations.data}
                 value={field.value}
                 valueName={contact?.organization_name}
                 noneLabel="No organization"
+                emptyLabel="No organizations yet"
                 searchLabel="Search organizations"
                 onChange={field.onChange}
               />

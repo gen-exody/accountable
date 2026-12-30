@@ -14,7 +14,7 @@ type DialogProps = {
   problem?: string;
   onSubmit: FormEventHandler;
   onClose: () => void;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 /** A form in a dialog over the current screen (A3). */

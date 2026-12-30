@@ -32,6 +32,17 @@ After the first start, Accountable works offline.
 - Phase 9: empty screens, keyboard only, 1,000 contacts, offline, and a walk-through of a salesperson's day in Chrome.
 - The dashboard and the pipeline compared with the chosen mockup in Chrome, at 1440 by 900 and 1280 by 720, and what differed fixed.
 
+## Found in review
+
+The `mvp` branch was reviewed against `docs/REVIEW.md` on December 29, 2026. Each fix has a test.
+
+| No. | Severity | Issue | Status |
+|---|---|---|---|
+| 1 | Important | On the pipeline, "Try again" loads only the deals. If the stages failed to load too, the page goes blank, with no message (A5) | Fixed: it loads both, and says so when either fails |
+| 2 | Important | "Add deal" and "Edit" on a deal do nothing, with no message, when the stages can't be loaded (A5) | Fixed: a dialog says so and offers "Try again" |
+| 3 | Nit | The list for picking an organization or a contact says `Nothing matches ""` when there are none yet, and when it couldn't be loaded | Fixed: it says "No organizations yet" or "No contacts yet", or what went wrong with "Try again" |
+| 4 | Nit | The backend answers requests addressed to any host name, so a malicious website could reach it through the browser (DNS rebinding) | Fixed: it answers only to `localhost` and `127.0.0.1` |
+
 ## Still to check, by a person
 
 - The four commands on a Mac and on Windows. So far they've only run on Linux (WSL).

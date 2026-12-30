@@ -1,11 +1,11 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ApiError, messageOf } from "@/api/client";
+import type { Loading } from "@/api/hooks";
 import { Button } from "@/components/ui/button";
 
 type Props<T> = {
-  query: UseQueryResult<T>;
+  query: Loading<T>;
   /** What to say when the record doesn't exist (A7). */
   missing?: { kind: string; list: string; listName: string };
   children: (data: T) => ReactNode;
@@ -42,7 +42,7 @@ export function LoadState<T>({ query, missing, children }: Props<T>) {
   return (
     <>
       {/* What's on the screen stays, so nothing typed in an open form is lost */}
-      {error && (
+      {Boolean(error) && (
         <div role="alert" className="panel mb-3.5 flex items-center justify-between gap-4 px-5 py-3">
           <p>{messageOf(error)} What you see may be out of date.</p>
           {tryAgain}

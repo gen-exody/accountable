@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
@@ -24,6 +25,9 @@ async def prepare_database(_app: FastAPI):
 
 app = FastAPI(title="Accountable", lifespan=prepare_database)
 app.include_router(router, prefix="/api")
+# Without this, a malicious website could point its own name at this computer (DNS rebinding), and the browser would let it
+# read and change everything. The answer is plain text, because the app itself never gets it.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 
 def _error(status: int, message: str, fields: dict[str, str] | None = None) -> JSONResponse:

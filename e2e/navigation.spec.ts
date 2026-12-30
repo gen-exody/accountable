@@ -1,4 +1,4 @@
-import { cell, expect, heading, names, rows, test } from "./fixtures";
+import { cell, dialog, expect, heading, names, rows, test } from "./fixtures";
 
 // Not "**/api/**", which is also where the frontend's own code for calling the backend is
 const toBackend = (url: URL) => url.pathname.startsWith("/api/");
@@ -85,6 +85,65 @@ test("with the backend unreachable, Try again appears and works (A5)", async ({ 
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(rows(page)).toHaveCount(40);
   await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("Try again on the pipeline loads the stages as well as the deals (A5)", async ({ page, expectLogged }) => {
+  expectLogged(/Failed to load resource/);
+  const columns = page.getByRole("main").getByRole("region");
+  await page.route(toBackend, (route) => route.fulfill({ status: 502, body: "" }));
+  await page.goto("/pipeline");
+  await expect(page.getByRole("alert")).toContainText("Accountable can't be reached.");
+  await page.unroute(toBackend);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(columns).toHaveCount(6);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+
+  // The same when only the stages can't be loaded
+  await page.route("**/api/stages", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Accountable can't be reached.");
+  await page.unroute("**/api/stages");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(columns).toHaveCount(6);
+});
+
+test("a deal's form that can't load says so, and Try again opens it (A5)", async ({ page, expectLogged }) => {
+  expectLogged(/Failed to load resource/);
+  for (const { address, button, title } of [
+    { address: "/deals", button: "Add deal", title: "Add deal" },
+    { address: "/deals/1", button: "Edit", title: "Edit deal" },
+  ]) {
+    await page.goto(address);
+    await expect(page.getByRole("button", { name: button, exact: true })).toBeVisible();
+    await page.route(toBackend, (route) => route.fulfill({ status: 502, body: "" }));
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await expect(dialog(page).getByRole("heading", { name: title })).toBeVisible();
+    await expect(dialog(page).getByRole("alert")).toContainText("Accountable can't be reached.");
+    await dialog(page).getByRole("button", { name: "Try again" }).click();
+    await expect(dialog(page).getByRole("alert")).toBeVisible();
+
+    await page.unroute(toBackend);
+    await dialog(page).getByRole("button", { name: "Try again" }).click();
+    await expect(dialog(page).getByLabel("Name")).toBeVisible();
+    await expect(dialog(page).getByRole("alert")).toHaveCount(0);
+    await dialog(page).getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog(page)).toHaveCount(0);
+  }
+});
+
+test("a list to pick from that can't load says so, and Try again loads it (A5)", async ({ page, expectLogged }) => {
+  expectLogged(/Failed to load resource/);
+  await page.route("**/api/organizations", (route) => route.abort());
+  await page.goto("/contacts");
+  await page.getByRole("button", { name: "Add contact" }).click();
+  await dialog(page).getByRole("combobox", { name: "Organization" }).click();
+  const list = page.getByRole("dialog", { name: "Search organizations" });
+  await expect(list.getByRole("alert")).toContainText("Accountable can't be reached.");
+  await expect(list.getByText("Nothing matches")).toHaveCount(0);
+  await page.unroute("**/api/organizations");
+  await list.getByRole("button", { name: "Try again" }).press("Enter");
+  await list.getByRole("option", { name: "Harbor Foods" }).click();
+  await expect(dialog(page).getByRole("combobox", { name: "Organization" })).toHaveText("Harbor Foods");
 });
 
 test("a save that can't reach the backend keeps the form open with what was typed (A3, A5)", async ({ page, expectLogged }) => {

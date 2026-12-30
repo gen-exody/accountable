@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { messageOf } from "@/api/client";
 import { useRecords, useSave, useStages } from "@/api/hooks";
 import type { Deal, Stage, StageName } from "@/api/types";
 import { Field, FormDialog } from "@/components/FormDialog";
@@ -18,10 +19,30 @@ import { applyStage, isOpen } from "@/lib/stages";
 
 type Props = { deal?: Deal; /** The stage a new deal starts at. */ stage?: StageName; onClose: () => void };
 
-/** Adds a deal, or edits the one it's given. Waits for the stages, which have the usual probabilities (D2). */
+const titleFor = (deal?: Deal) => (deal ? "Edit deal" : "Add deal");
+
+/**
+ * Adds a deal, or edits the one it's given. Waits for the stages, which have the usual probabilities (D2). Says so when
+ * they can't be loaded, and offers "Try again" (A5).
+ */
 export function DealForm(props: Props) {
-  const { data: stages } = useStages();
-  return stages ? <DealFormDialog {...props} stages={stages} /> : null;
+  const { data: stages, error, isFetching, isFetchedAfterMount, refetch } = useStages();
+  if (stages) return <DealFormDialog {...props} stages={stages} />;
+  // Nothing yet the first time they're loading, which takes only a moment
+  if (!isFetchedAfterMount) return null;
+  return (
+    <FormDialog
+      title={titleFor(props.deal)}
+      action="Try again"
+      isSaving={isFetching}
+      problem={messageOf(error)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void refetch();
+      }}
+      onClose={props.onClose}
+    />
+  );
 }
 
 function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Props & { stages: Stage[] }) {
@@ -86,7 +107,7 @@ function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Pr
 
   return (
     <FormDialog
-      title={deal ? "Edit deal" : "Add deal"}
+      title={titleFor(deal)}
       action={deal ? "Save" : "Add deal"}
       isSaving={save.isPending}
       problem={errors.root?.message}
@@ -161,10 +182,12 @@ function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Pr
             render={({ field }) => (
               <RecordPicker
                 control={control}
+                query={organizations}
                 options={organizations.data}
                 value={field.value}
                 valueName={deal?.organization_name}
                 noneLabel="No organization"
+                emptyLabel="No organizations yet"
                 searchLabel="Search organizations"
                 onChange={field.onChange}
               />
@@ -180,10 +203,12 @@ function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Pr
             render={({ field }) => (
               <RecordPicker
                 control={control}
+                query={contacts}
                 options={contacts.data?.map(({ id, name, organization_name }) => ({ id, name, detail: organization_name }))}
                 value={field.value}
                 valueName={deal?.main_contact_name}
                 noneLabel="No main contact"
+                emptyLabel="No contacts yet"
                 searchLabel="Search contacts"
                 onChange={field.onChange}
               />

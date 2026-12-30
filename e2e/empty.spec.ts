@@ -63,6 +63,22 @@ for (const { path, says, button, name } of [
   });
 }
 
+test("the lists to pick from say when there's nothing in them yet (A6)", async ({ page }) => {
+  await page.goto("/deals");
+  await page.getByRole("button", { name: "Add deal" }).click();
+  for (const { label, says } of [
+    { label: "Organization", says: "No organizations yet" },
+    { label: "Main contact", says: "No contacts yet" },
+  ]) {
+    await dialog(page).getByRole("combobox", { name: label, exact: true }).click();
+    await expect(page.getByText(says, { exact: true })).toBeVisible();
+    await expect(page.getByText("Nothing matches")).toHaveCount(0);
+    await page.getByPlaceholder(/^Search /).last().fill("harbor");
+    await expect(page.getByText('Nothing matches "harbor"')).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("the pipeline keeps its columns, and its button adds the first deal (A6)", async ({ page }) => {
   await page.goto("/pipeline");
   await expect(page.getByText("No deals yet. Add the first sale you're working on.")).toBeVisible();

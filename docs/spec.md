@@ -345,7 +345,7 @@ flowchart TB
 - Each layer talks only to the next one. Pages never call the API directly, and routes never touch the database directly.
 - The business rules are ordinary Python functions, so they can be tested without a browser or a web server.
 - `npm run dev` starts the frontend through Vite, which passes `/api` requests on to the backend. The browser sees a single address.
-- Both parts listen only on `127.0.0.1`, so other computers can't reach them.
+- Both parts listen only on `127.0.0.1`, so other computers can't reach them. They answer only to `localhost` and `127.0.0.1`, so a website that points its own name at this computer can't either.
 
 ### Pages and components
 

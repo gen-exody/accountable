@@ -27,6 +27,21 @@ export const useStages = () =>
 export const useRecords = <K extends RecordKind>(kind: K) =>
   useQuery({ queryKey: [kind], queryFn: () => api<Lists[K]>("GET", `/${kind}`) });
 
+/** What's shown while something loads, when it's there and when it can't be. A query is one of these. */
+export type Loading<T> = { data: T | undefined; error: unknown; isFetching: boolean; refetch: () => unknown };
+
+/** The deals and the stages as one, because the pipeline needs both. "Try again" loads both. */
+export function useBoard(): Loading<{ deals: Deal[]; stages: Stage[] }> {
+  const deals = useRecords("deals");
+  const stages = useStages();
+  return {
+    data: deals.data && stages.data && { deals: deals.data, stages: stages.data },
+    error: deals.error ?? stages.error,
+    isFetching: deals.isFetching || stages.isFetching,
+    refetch: () => Promise.all([deals.refetch(), stages.refetch()]),
+  };
+}
+
 export const useRecord = <K extends RecordKind>(kind: K, id: string | number) =>
   useQuery({ queryKey: [kind, String(id)], queryFn: () => api<Details[K]>("GET", `/${kind}/${encodeURIComponent(id)}`) });
 

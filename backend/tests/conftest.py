@@ -10,6 +10,8 @@ from accountable.db.tables import metadata
 from accountable.rules import activities, contacts, deals, organizations
 
 TODAY = date(2026, 12, 28)
+# The backend refuses the test client's own default, http://testserver
+ADDRESS = "http://localhost"
 
 
 def days(number: int) -> date:

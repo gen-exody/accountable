@@ -1,6 +1,7 @@
 """Every address answers with the agreed shape, and every error has one shape."""
 
 import pytest
+from conftest import ADDRESS
 from fastapi.testclient import TestClient
 
 from accountable.db import queries
@@ -20,7 +21,7 @@ STAGE_CHANGE = ENTRY | {"from_stage", "to_stage"}
 @pytest.fixture
 def client():
     """The app after its first start, with the sample data."""
-    with TestClient(app, raise_server_exceptions=False) as client:
+    with TestClient(app, ADDRESS, raise_server_exceptions=False) as client:
         yield client
 
 
@@ -159,6 +160,23 @@ def test_a_broken_rule_names_the_field(client):
     body = ok(client.patch("/api/deals/1", json={"probability": 101}), 422)
     message = "Enter a whole number from 0 to 100."
     assert body == {"message": message, "fields": {"probability": message}}
+
+
+@pytest.mark.parametrize(
+    ("host", "status"),
+    [
+        ("localhost:5173", 200),
+        ("127.0.0.1:8000", 200),
+        ("attacker.example", 400),
+        ("attacker.example:8000", 400),
+        ("localhost.attacker.example", 400),
+        ("", 400),
+    ],
+)
+def test_only_this_computers_own_names_are_answered(client, host, status):
+    """A website whose name was pointed at this computer (DNS rebinding) can't read or change anything."""
+    assert client.get("/api/contacts", headers={"Host": host}).status_code == status
+    assert client.delete("/api/contacts/1", headers={"Host": host}).status_code == (204 if status == 200 else status)
 
 
 def test_other_errors_have_the_same_shape(client, monkeypatch):
