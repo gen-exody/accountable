@@ -39,6 +39,7 @@ After the first start, Accountable works offline.
 - Checks: `npm run check` enforces the formatting, lint, complexity, types, secrets and test coverage. What it found is fixed.
 - Hooks: every commit formats the staged files, then runs lint, types and gitleaks, so committing needs gitleaks. `npm install` or `npm run dev` sets this up. Claude Code runs `npm run check:quick` when it finishes a turn, and can't edit `.env`.
 - CI: on every push to any branch, GitHub scans the repo for secrets, then runs `npm run check`. If an end-to-end test fails, the Playwright report is on the run's page, under Artifacts.
+- Improvement step: `AGENTS.md` points to `docs/IMPROVE.md`, which improves the harness at the end of each change.
 
 ## Found in review
 
