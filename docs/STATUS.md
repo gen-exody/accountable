@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built: all nine phases of `docs/plan.md` are done.
+The MVP is built: all nine phases of `docs/changes/mvp/plan.md` are done.
 
 ## Starting it for the first time
 
@@ -31,6 +31,7 @@ After the first start, Accountable works offline.
 - Phases 7 and 8: the pipeline and the dashboard.
 - Phase 9: empty screens, keyboard only, 1,000 contacts, offline, and a walk-through of a salesperson's day in Chrome.
 - The dashboard and the pipeline compared with the chosen mockup in Chrome, at 1440 by 900 and 1280 by 720, and what differed fixed.
+- After the MVP: the docs reorganized. `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 
 ## Found in review
 

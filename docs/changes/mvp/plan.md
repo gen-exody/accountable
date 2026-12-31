@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-How to build what `docs/spec.md` describes. The spec says what the MVP does and how it looks, and this plan doesn't repeat it. Numbers such as D4 and P5 are the spec's requirements. Read `docs/intent.md`, the spec, `docs/TECH_STACK.md` and the `brand` skill first.
+How to build what `docs/spec.md` describes. The spec says what the MVP does and how it looks, and this plan doesn't repeat it. Numbers such as D4 and P5 are the spec's requirements. Read `docs/changes/mvp/intent.md`, the spec, `docs/TECH_STACK.md` and the `brand` skill first.
 
 Library versions and the technical claims under Risks were checked on December 28, 2026.
 
