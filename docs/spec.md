@@ -38,10 +38,13 @@ And four kinds of record:
 
 Every change is kept, through a refresh of the browser and a restart of the app.
 
+It has a light and a dark mode. It starts in light mode and remembers the choice.
+
 Accountable doesn't have:
 
 - sign-in, user accounts or several users
-- dark mode, or a layout for phones
+- a layout for phones
+- a mode that follows the computer's own dark mode setting
 - AI features
 - email, calendar or phone integrations
 - currencies other than US dollars
@@ -76,6 +79,7 @@ The code and the tests refer to these numbers, so a number keeps its meaning. A 
 | A7 | An address for a record that doesn't exist shows "We couldn't find that contact" (or organization, or deal) and a link back to the list. Any other unknown address shows "We couldn't find that page" and a link to the dashboard. |
 | A8 | Everything can be done with the keyboard, including moving a card on the pipeline. When a dialog closes, the keyboard is back where it was. |
 | A9 | If the same record is edited in two browser tabs, the last save wins. |
+| A10 | A button at the bottom of the sidebar, on every page, switches between light and dark mode. The whole screen changes at once, including charts, dialogs and messages, and nothing typed is lost. The first time, it's light mode, whatever the computer is set to. The browser remembers the choice through a refresh and a restart, and the page opens in that mode with no flash of the other. `npm run seed` and `npm run clear` don't change it. |
 
 ### Tables: Organizations, Contacts and Deals
 
@@ -242,7 +246,7 @@ The `brand` skill decides. This section applies it to this product.
 
 ### Chosen look
 
-The look is **mockup 2, One screen**, chosen from the three in `docs/mockups/`. The app should look like it.
+The look is **mockup 2, One screen**, chosen from the three in `docs/mockups/`. In light mode, the app should look like it. Dark mode has the same layout, type and spacing, and only the colors change.
 
 - The mockup: `2-one-screen.html`, with its styles and data in `shared/`
 - Screenshots at 1440 by 900: `2-one-screen-dashboard.png` and `2-one-screen-pipeline.png`
@@ -259,12 +263,12 @@ What it settles:
 
 | Part | Design |
 |---|---|
-| Navigation | A 96px Midnight sidebar on every page, with the name at the top and an icon above each section's label. The current section is Sea Green. |
+| Navigation | A 96px Midnight sidebar on every page, with the name at the top and an icon above each section's label. The current section is Sea Green. At the bottom, a button in the same style as the sections switches the mode. It says "Dark mode" in light mode and "Light mode" in dark mode. |
 | Dashboard | From the top: the opening line, then the four figures in one panel. Below them, Needs attention on the left, Recent activity on the right, and the four charts two by two in between: revenue won and the sales funnel, then deals won and the open pipeline. |
 | Dashboard height | It fills the window and the page doesn't scroll. The charts grow and shrink to fit, and the two lists scroll inside their panels. In a window less than 720px high, the page scrolls instead. |
 | Sales funnel | Centered, with the stage's name on the left and its value on the right. |
 | Open pipeline by stage | Upright bars, with the total above and the expected revenue below the stage's name. |
-| Pipeline | One panel across the top with the board's totals. Below it, each column is a pale tint of its stage's color, down to the bottom of the window. |
+| Pipeline | One panel across the top with the board's totals. Below it, each column is a tint of its stage's color, pale in light mode and dark in dark mode, down to the bottom of the window. |
 | Pipeline card | Compact, in this order: name, organization, value with the "Late" badge, probability as a bar and a number, close date. |
 
 The mockup doesn't show the tables, the record pages, the forms, the empty screens or a card being dragged. They use the same sidebar, panels, type and spacing. Mockups 1 and 3 are kept only for reference.
@@ -281,46 +285,53 @@ The fonts are packaged with the app, not loaded from Google's servers, so they w
 
 ### Colors
 
-| Use | Color |
-|---|---|
-| Page background | `#F0F4F5` |
-| Panels, cards and dialogs | White, rounded, no outline |
-| Sidebar | Midnight `#073B4C`, Sea Mist `#CDD8DB` text. The current section is Sea Green with Midnight text |
-| Pipeline columns | The stage's color mixed with white: 26% for the open stages, 16% for Won, 55% for Lost |
-| Text | Midnight `#073B4C` |
-| Secondary text | `#456C79` |
-| Main button | Sea Green `#06D6A0`, Midnight text |
-| Links | `#0F7698` (darkened Cerulean) |
-| Delete button, "Late" and "Overdue" badges | `#D91342` (darkened Raspberry), white text |
-| "Today" badge | Marigold `#FFC145`, Midnight text |
-| Green text, such as "Done" | `#037D5D` (darkened Sea Green) |
-| Outline of form fields | `#7C97A0` |
-| Keyboard focus | A 2px Cerulean `#118AB2` outline |
-| Contact status | Midnight text on `#E3EBED` for Lead, `#FFECCB` for Qualified and `#CDF7EC` for Customer |
-| Short messages after a save | White text on Midnight, or on `#D91342` when something went wrong |
+| Use | Light mode | Dark mode |
+|---|---|---|
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels and cards | White, rounded, no outline | Black, rounded, no outline |
+| Dialogs, menus and a card being dragged | White, rounded, no outline | `#0A2F3C`, rounded, no outline |
+| The page behind a dialog | Dimmed with Midnight at 35% | Dimmed with black at 50% |
+| Sidebar | Midnight `#073B4C`, Sea Mist `#CDD8DB` text. The current section is Sea Green with Midnight text | The same |
+| Pipeline columns | The stage's color mixed with white: 26% for the open stages, 16% for Won, 55% for Lost | The stage's color mixed with black: 30% for New, Qualified and Proposal, 42% for Negotiation, 26% for Won, 34% for Lost |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Secondary text | `#456C79` | `#9BB2BA` |
+| Main button | Sea Green `#06D6A0`, Midnight text | The same |
+| Links | `#0F7698` (darkened Cerulean) | `#4DB3D8` (lightened Cerulean) |
+| Delete button, "Late" and "Overdue" badges | `#D91342` (darkened Raspberry), white text | The same |
+| Red text, such as a problem with a field or an overdue date | `#D91342` (darkened Raspberry) | `#F4708F` (lightened Raspberry) |
+| "Today" badge | Marigold `#FFC145`, Midnight text | The same |
+| Green text, such as "Done" | `#037D5D` (darkened Sea Green) | `#5EE6C1` (lightened Sea Green) |
+| Outline of form fields | `#7C97A0` | The same |
+| Keyboard focus | A 2px Cerulean `#118AB2` outline | A 2px `#4DB3D8` outline |
+| Contact status | Midnight text on `#E3EBED` for Lead, `#FFECCB` for Qualified and `#CDF7EC` for Customer | Sea Mist text on `#23444F` for Lead, `#4D3A15` for Qualified and `#024D3A` for Customer |
+| Short messages after a save | White text on Midnight, or on `#D91342` when something went wrong | Midnight text on Sea Mist, or white on `#D91342` when something went wrong |
+| A chart's figures on hover, and the picked status filter or activity type | White text on Midnight | Midnight text on Sea Mist |
 
-| Stage | Color |
-|---|---|
-| New | Sea Green `#06D6A0` |
-| Qualified | Marigold `#FFC145` |
-| Proposal | Coral `#F78C6B` |
-| Negotiation | Cerulean `#118AB2` |
-| Won | Midnight `#073B4C` |
-| Lost | Sea Mist `#CDD8DB` |
+| Stage | Light mode | Dark mode |
+|---|---|---|
+| New | Sea Green `#06D6A0` | The same |
+| Qualified | Marigold `#FFC145` | The same |
+| Proposal | Coral `#F78C6B` | The same |
+| Negotiation | Cerulean `#118AB2` | The same |
+| Won | Midnight `#073B4C` | White |
+| Lost | Sea Mist `#CDD8DB` | Gray `#7C97A0` |
 
-- White text on Raspberry and Cerulean is hard to read when it's small, which is why both are darkened.
-- There are six stages and five brand colors. Won and Lost use Midnight and Sea Mist, so Raspberry stays the alert color.
-- A stage has the same color everywhere. In tables and column headings it's a colored dot beside the stage's name in Midnight.
-- Text has a contrast of at least 4.5:1 with its background, or 3:1 when it's large (24px, or 19px bold). Field outlines and focus outlines have at least 3:1.
+- White text on Raspberry and Cerulean is hard to read when it's small, which is why both are darkened. In dark mode, links and red and green text are lightened instead, because they're on dark surfaces.
+- There are six stages and five brand colors. In light mode, Won and Lost use Midnight and Sea Mist, so Raspberry stays the alert color. In dark mode, Midnight almost disappears on black, so Won is white and Lost is gray. In both modes, Won stands out more than Lost.
+- Within a mode, a stage has the same color everywhere. In tables and column headings it's a colored dot beside the stage's name, which is in the text color.
+- In dark mode, Negotiation's column has more of its color than the other open stages. Cerulean is the darkest of the four, and at 30% its column would hardly show against the page.
+- In dark mode, a shadow doesn't show on black, so anything that floats over a panel has a lighter surface instead.
+- The browser's own parts, such as scrollbars and date pickers, follow the mode too.
+- In both modes, text has a contrast of at least 4.5:1 with its background, or 3:1 when it's large (24px, or 19px bold). Field outlines and focus outlines have at least 3:1.
 - Color is never the only signal. Badges have words, and stages have names.
 - No colored edge on one side of a panel, card or column, no line across the top of the page, and no gradient fills.
 
 ### Charts
 
 - Sea Green, Marigold and Coral are pale against white, and Marigold and Coral are close to each other. Every bar and funnel step therefore has its figure printed beside it.
-- The revenue line is `#037D5D`, so it stands out on white, with a flat pale green fill below it and this month's figure on its last point. The deals won bars are Sea Green.
-- The funnel and the open pipeline use the stage colors. In the open pipeline, the full bar is the total value in a pale tint, and the solid part is the expected revenue.
-- Each chart has one scale, and shows exact figures on hover and with the arrow keys. The two charts by month have light grid lines.
+- The revenue line is the color of green text, so it stands out on the panel, with a flat fill below it and this month's figure on its last point. The fill is `#CDF7EC` in light mode and `#012B20` in dark mode. The deals won bars are Sea Green in both.
+- The funnel and the open pipeline use the stage colors. In the open pipeline, the full bar is the total value in a tint, pale in light mode and dark in dark mode, and the solid part is the expected revenue.
+- Each chart has one scale, and shows exact figures on hover and with the arrow keys. The two charts by month have faint grid lines.
 - Each chart also has its figures in a table that's hidden from view, for screen readers and for the tests.
 
 ### Layout
@@ -406,7 +417,7 @@ flowchart TB
 | `frontend/src/components/` | The shared components, with `dashboard/`, `pipeline/` and the restyled shadcn/ui components in `ui/` |
 | `frontend/src/api/` | The data layer: calls to the backend, and the shapes it returns |
 | `frontend/src/lib/` | Plain functions, such as for stages, the board's totals, formats, form checks and wording |
-| `frontend/src/index.css` | The brand's colors, fonts and sizes as the Tailwind theme |
+| `frontend/src/index.css` | The brand's colors, fonts and sizes as the Tailwind theme, with every color's value in light and in dark mode |
 | `scripts/dev.mjs` | What `npm run dev` runs |
 | `e2e/` | The end-to-end tests |
 
@@ -428,7 +439,7 @@ These components are shared, so each behavior is built once and looks the same e
 
 | Component | What it does | Used on |
 |---|---|---|
-| `AppShell` | Navigation, the space the page appears in, and the short messages after a save | Every page |
+| `AppShell` | Navigation, the button that switches the mode (A10), the space the page appears in, and the short messages after a save | Every page |
 | `Page`, `LoadState` | The space beside the sidebar and the tab's name. What a page says when its data can't be loaded or doesn't exist (A5, A7) | Every page |
 | `RecordTable` | Search, sorting, the Add button, and Edit and Delete on each row (L1 to L6) | The three tables |
 | `OrganizationForm`, `ContactForm`, `DealForm` | Add and edit a record in a dialog (A3). `DealForm` also loads `/api/stages`, for the usual probabilities (D2) | The record's table and page. `DealForm` is on the pipeline too |
@@ -536,6 +547,11 @@ flowchart LR
     class installed,tables choice
 ```
 
+### Light and dark mode
+
+- Every color is a token in `index.css`, including those of the stages and the charts, and dark mode only gives the tokens other values. Components use the tokens. They don't contain colors of their own or styles for one mode.
+- The choice is kept in the browser's local storage, not in the database, so each browser has its own. It's applied before the page is first drawn, which is why there's no flash (A10).
+
 ### Frontend libraries
 
 The versions are in `package-lock.json`. Several are recent major versions that differ from most examples, such as TanStack Table 9, React Router 8 and Vitest 5, so check their current documentation.
@@ -579,7 +595,7 @@ Five tables. IDs are whole numbers, and every table has a `created_at` time. An 
 
 - One function changes a deal's stage. It applies D2 to D6, writes the stage change and updates the positions, all in one transaction. The pipeline and the deal form both use it.
 - One function gives today's date, so tests can set it. The backend decides which deals are late and which follow-ups are overdue.
-- The stages, their order and their usual probabilities are defined in `choices.py`. The frontend loads the probabilities, and has its own list of the stages with their colors in `lib/stages.ts`.
+- The stages, their order and their usual probabilities are defined in `choices.py`. The frontend loads the probabilities, and has its own list of the stages in `lib/stages.ts`. Their colors are tokens in `index.css`.
 - The board and the deal form have to show what a new stage does before it's saved (D2, P5). They share one function for that, `applyStage` in `lib/stages.ts`, which repeats D2 to D5 and D8. The backend's answer always replaces its result.
 - Nothing on the dashboard is stored. Every figure is worked out from the records each time.
 - The backend checks every field itself. The checks in the forms are there for quick feedback.
@@ -620,7 +636,8 @@ Five tables. IDs are whole numbers, and every table has a `created_at` time. An 
 |---|---|---|
 | Frontend, Vitest | Beside the file they test, such as `board.test.ts` | The pipeline's totals and moves, what a new stage does, the display of money and dates, the form checks, the wording, and `RecordTable`, `DealForm` and `Timeline` |
 | Backend, pytest | `backend/tests/` | Every numbered rule under Deals, Deleting and Dashboard, every rule under Fields, timelines and follow-ups, the API, the database, and S1 to S5 for the sample data |
-| End to end, Playwright | `e2e/` | Each section in Chrome, restarts, `seed` and `clear`, empty screens, the backend being unreachable, and 1,000 contacts |
+| End to end, Playwright | `e2e/` | Each section in Chrome, restarts, `seed` and `clear`, empty screens, the backend being unreachable, 1,000 contacts, and dark mode and that it's remembered (A10) |
 
+- An automated test checks that text in dark mode has the contrast that Colors asks for.
 - Each backend test has its own temporary database and a fixed date. The dashboard and the sample data are also tested on nine awkward dates, such as February 29 and December 31.
 - The end-to-end tests start the app themselves, on ports and a database of their own. Each test starts from fresh sample data or an empty database, and fails if the browser's console shows an error or a warning it didn't expect.
