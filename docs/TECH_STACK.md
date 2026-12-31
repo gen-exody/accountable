@@ -36,3 +36,5 @@ The other checks, all part of `npm run check`:
 4. gitleaks for secrets, installed separately
 
 lefthook, an npm package, runs the formatting, lint, types and gitleaks on every commit, as `lefthook.yml` says. npm 12 blocks packages' install scripts, so `allowScripts` in `package.json` lets lefthook's run, which sets up the git hook.
+
+GitHub Actions runs the same checks on every push, as `.github/workflows/ci.yml` says. It installs a fixed version of gitleaks, so change the checksum there along with the version.

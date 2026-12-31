@@ -11,7 +11,10 @@ export default defineConfig({
   workers: 1,
   timeout: 60_000,
   expect: { timeout: 7_000 },
-  reporter: "list",
+  // On GitHub, also the report that .github/workflows/ci.yml uploads when the run fails
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never", outputFolder: path.join(import.meta.dirname, "playwright-report") }]]
+    : "list",
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     channel: "chrome",
