@@ -1,4 +1,17 @@
-import { cell, deleteDialog, dialog, expect, heading, message, names, pickOption, pickRecord, row, rows, test } from "./fixtures";
+import {
+  cell,
+  deleteDialog,
+  dialog,
+  expect,
+  heading,
+  message,
+  names,
+  pickOption,
+  pickRecord,
+  row,
+  rows,
+  test,
+} from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/contacts");
@@ -16,7 +29,9 @@ test("add with only a name, then edit, and both are still there after a refresh 
   await page.getByRole("button", { name: "Edit Ada Brook" }).click();
   await dialog(page).getByLabel("Email").fill("ada");
   await dialog(page).getByRole("button", { name: "Save" }).click();
-  await expect(dialog(page).getByLabel("Email")).toHaveAccessibleDescription(/Enter an email address, such as name@example.com./);
+  await expect(dialog(page).getByLabel("Email")).toHaveAccessibleDescription(
+    /Enter an email address, such as name@example.com./,
+  );
   await dialog(page).getByLabel("Email").fill("ada.brook@example.com");
   await dialog(page).getByLabel("Phone").fill("(206) 555-0199");
   await dialog(page).getByLabel("Job title").fill("Buyer");
@@ -26,7 +41,13 @@ test("add with only a name, then edit, and both are still there after a refresh 
   await expect(message(page, "Ada Brook saved")).toBeVisible();
   await page.reload();
   await expect(row(page, "Ada Brook").locator("td")).toHaveText([
-    "Ada Brook", "Buyer", "Harbor Foods", "ada.brook@example.com", "(206) 555-0199", "Qualified", "",
+    "Ada Brook",
+    "Buyer",
+    "Harbor Foods",
+    "ada.brook@example.com",
+    "(206) 555-0199",
+    "Qualified",
+    "",
   ]);
 
   // An optional field can be emptied again
@@ -41,7 +62,11 @@ test("add with only a name, then edit, and both are still there after a refresh 
 
 test("each filter's count and rows, with a search as well (C1)", async ({ page }) => {
   const filter = (name: string) => page.getByRole("group", { name: "Status" }).getByRole("button", { name });
-  for (const [name, count, status] of [["Leads", 14, "Lead"], ["Qualified", 10, "Qualified"], ["Customers", 16, "Customer"]] as const) {
+  for (const [name, count, status] of [
+    ["Leads", 14, "Lead"],
+    ["Qualified", 10, "Qualified"],
+    ["Customers", 16, "Customer"],
+  ] as const) {
     await expect(filter(name)).toHaveText(`${name}${count}`);
     await filter(name).click();
     await expect(rows(page)).toHaveCount(count);
@@ -74,7 +99,9 @@ test("search and sort, with empty values last (L1, L2)", async ({ page }) => {
   await expect.poll(async () => (await names(page)).sort()).toEqual(["Nadia Rahman", "Owen Maddox", "Walt Hensley"]);
 });
 
-test("clicking anywhere on a row opens its page, with links to the organization and deals (L4, C2)", async ({ page }) => {
+test("clicking anywhere on a row opens its page, with links to the organization and deals (L4, C2)", async ({
+  page,
+}) => {
   await cell(page, "Maya Chen", 1).click();
   await expect(page).toHaveURL(/\/contacts\/1$/);
   await expect(heading(page, "Maya Chen")).toBeVisible();
@@ -106,7 +133,9 @@ test("edit and delete from their own page (A3, A4, X2)", async ({ page }) => {
 
 test("delete asks first with real numbers, and the deals stay (X2)", async ({ page }) => {
   await page.getByRole("button", { name: "Delete Maya Chen" }).click();
-  await expect(deleteDialog(page)).toHaveAccessibleDescription("1 activity will be deleted too. 2 deals stay, with no main contact.");
+  await expect(deleteDialog(page)).toHaveAccessibleDescription(
+    "1 activity will be deleted too. 2 deals stay, with no main contact.",
+  );
   await deleteDialog(page).getByRole("button", { name: "Delete" }).click();
   await expect(message(page, "Maya Chen deleted")).toBeVisible();
   await expect(rows(page)).toHaveCount(39);
@@ -115,5 +144,6 @@ test("delete asks first with real numbers, and the deals stay (X2)", async ({ pa
 
   await page.goto("/deals");
   await expect(rows(page)).toHaveCount(45);
-  for (const name of ["Support contract renewal", "Cold store sensors"]) await expect(cell(page, name, 2)).toHaveText("");
+  for (const name of ["Support contract renewal", "Cold store sensors"])
+    await expect(cell(page, name, 2)).toHaveText("");
 });

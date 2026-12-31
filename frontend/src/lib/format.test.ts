@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { date, dateTime, localDateTime, money, month, parseDollars, shortMoney, typedDollars, when, wholeDollars } from "@/lib/format";
+import {
+  date,
+  dateTime,
+  localDateTime,
+  money,
+  month,
+  parseDollars,
+  shortMoney,
+  typedDollars,
+  when,
+  wholeDollars,
+} from "@/lib/format";
 
 describe("money", () => {
   it("shows cents only when there are some", () => {
@@ -74,8 +85,9 @@ describe("typed amounts", () => {
     ["1,000,000,000", 100_000_000_000],
   ])("reads %s as exact cents", (typed, cents) => expect(parseDollars(typed)).toBe(cents));
 
-  it.each(["", " ", "abc", "-5", "12,5", "1,2,3", "1.234", "1e5", "$", ".", "12 500", "12.5.0"])("refuses %j", (typed) =>
-    expect(parseDollars(typed)).toBeNull(),
+  it.each(["", " ", "abc", "-5", "12,5", "1,2,3", "1.234", "1e5", "$", ".", "12 500", "12.5.0"])(
+    "refuses %j",
+    (typed) => expect(parseDollars(typed)).toBeNull(),
   );
 
   it("fills the field with an amount it can read back", () => {

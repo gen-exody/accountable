@@ -32,7 +32,9 @@ def _last_months(today: date) -> list[str]:
 
 def _months(won: list[dict], today: date) -> list[dict]:
     """A won deal counts in the month of its close date (B4, B5, B9)."""
-    months = {month: {"month": month, "revenue_cents": 0, "deals_won": 0} for month in _last_months(today)}
+    months: dict[str, dict] = {
+        month: {"month": month, "revenue_cents": 0, "deals_won": 0} for month in _last_months(today)
+    }
     for deal in won:
         month = months.get(f"{deal['close_date']:%Y-%m}")
         if month:
@@ -69,8 +71,10 @@ def _open_by_stage(open_deals: list[dict]) -> list[dict]:
 
 
 def _attention(follow_ups: list[dict], late_deals: list[dict], today: date) -> dict:
-    items = [{"kind": "follow_up", "date": entry["follow_up_date"], "activity": entry} for entry in follow_ups]
-    late = [{"kind": "late_deal", "date": deal["expected_close_date"], "deal": deal} for deal in late_deals]
+    items: list[dict] = [
+        {"kind": "follow_up", "date": entry["follow_up_date"], "activity": entry} for entry in follow_ups
+    ]
+    late: list[dict] = [{"kind": "late_deal", "date": deal["expected_close_date"], "deal": deal} for deal in late_deals]
     return {
         "overdue": sorted([item for item in items if item["date"] < today] + late, key=lambda item: item["date"]),
         "today": [item for item in items if item["date"] == today],

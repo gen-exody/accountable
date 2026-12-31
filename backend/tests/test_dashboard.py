@@ -3,14 +3,21 @@
 from datetime import date, datetime, timedelta
 
 import pytest
-from conftest import TODAY, days
 
 from accountable import clock
 from accountable.rules import activities, dashboard, deals
+from conftest import TODAY, days
 
 AWKWARD_DATES = [
-    date(2027, 1, 1), date(2027, 1, 31), date(2027, 2, 28), date(2028, 2, 29), date(2027, 3, 1),
-    date(2027, 3, 31), date(2027, 4, 30), date(2027, 12, 1), date(2027, 12, 31),
+    date(2027, 1, 1),
+    date(2027, 1, 31),
+    date(2027, 2, 28),
+    date(2028, 2, 29),
+    date(2027, 3, 1),
+    date(2027, 3, 31),
+    date(2027, 4, 30),
+    date(2027, 12, 1),
+    date(2027, 12, 31),
 ]
 
 
@@ -102,7 +109,10 @@ class TestFigures:
         stages = build()["open_by_stage"]
         assert by_stage(stages) == {"New": 15_000, "Qualified": 0, "Proposal": 0, "Negotiation": 40_000}
         assert by_stage(stages, "expected_revenue_cents") == {
-            "New": 3_500, "Qualified": 0, "Proposal": 0, "Negotiation": 30_000,
+            "New": 3_500,
+            "Qualified": 0,
+            "Proposal": 0,
+            "Negotiation": 30_000,
         }
         assert by_stage(stages, "deal_count") == {"New": 2, "Qualified": 0, "Proposal": 0, "Negotiation": 1}
 
@@ -123,7 +133,10 @@ class TestLists:
         result = build()
 
         def names(group):
-            return [item["activity"]["description"] if item["kind"] == "follow_up" else item["deal"]["name"] for item in group]
+            return [
+                item["activity"]["description"] if item["kind"] == "follow_up" else item["deal"]["name"]
+                for item in group
+            ]
 
         attention = result["attention"]
         assert names(attention["overdue"]) == ["10 days late", "-5 days", "3 days late", "-2 days"]

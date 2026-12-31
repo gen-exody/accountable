@@ -52,7 +52,9 @@ def _stage_change_entry(row: Mapping[str, Any]) -> dict:
 def _newest_first(activity_rows: Iterable[Mapping], stage_change_rows: Iterable[Mapping]) -> list[dict]:
     """Two entries with the same time are in the order they were recorded."""
     entries = [((row["happened_at"], row["created_at"], row["id"]), activity_entry(row)) for row in activity_rows]
-    entries += [((row["changed_at"], row["created_at"], row["id"]), _stage_change_entry(row)) for row in stage_change_rows]
+    entries += [
+        ((row["changed_at"], row["created_at"], row["id"]), _stage_change_entry(row)) for row in stage_change_rows
+    ]
     return [entry for _, entry in sorted(entries, key=lambda item: item[0], reverse=True)]
 
 

@@ -22,11 +22,15 @@ def tidy_website(typed: str | None) -> str | None:
     website = typed if has_scheme else f"https://{typed}"
     try:
         parts = urlsplit(website)
-        parts.port  # Raises when the port isn't a number
+        _ = parts.port  # Raises when the port isn't a number
     except ValueError:
         parts = urlsplit("")
     host = parts.hostname or ""
-    if parts.scheme not in ("http", "https") or not re.fullmatch(r"[^\s.]+(\.[^\s.]+)+", host) or re.search(r"\s", website):
+    if (
+        parts.scheme not in ("http", "https")
+        or not re.fullmatch(r"[^\s.]+(\.[^\s.]+)+", host)
+        or re.search(r"\s", website)
+    ):
         raise RuleBroken("Enter a web address, such as harborfoods.com.", "website")
     if len(website) > WEBSITE_LIMIT:
         raise RuleBroken(f"Keep this to {WEBSITE_LIMIT} characters or fewer.", "website")

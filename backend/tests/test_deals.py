@@ -3,11 +3,11 @@
 from datetime import timedelta
 
 import pytest
-from conftest import days
 
 from accountable import clock
 from accountable.errors import NotFound, RuleBroken
 from accountable.rules import deals
+from conftest import days
 
 USUAL = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
 
@@ -181,9 +181,7 @@ class TestPlaces:
             for name in names
         }
 
-    @pytest.mark.parametrize(
-        ("before", "expected"), [("x", "axyz"), ("y", "xayz"), ("z", "xyaz"), (None, "xyza")]
-    )
+    @pytest.mark.parametrize(("before", "expected"), [("x", "axyz"), ("y", "xayz"), ("z", "xyaz"), (None, "xyza")])
     def test_in_another_column(self, db, cards, column, before, expected):
         deals.move(db, cards["a"], "Proposal", cards.get(before))
         assert column("Proposal") == list(expected)
@@ -192,8 +190,15 @@ class TestPlaces:
     @pytest.mark.parametrize(
         ("card", "before", "expected"),
         [
-            ("c", "a", "cab"), ("c", "b", "acb"), ("a", "c", "bac"), ("a", None, "bca"), ("b", None, "acb"),
-            ("b", "a", "bac"), ("a", "b", "abc"), ("c", None, "abc"), ("b", "c", "abc"),
+            ("c", "a", "cab"),
+            ("c", "b", "acb"),
+            ("a", "c", "bac"),
+            ("a", None, "bca"),
+            ("b", None, "acb"),
+            ("b", "a", "bac"),
+            ("a", "b", "abc"),
+            ("c", None, "abc"),
+            ("b", "c", "abc"),
         ],
     )
     def test_in_its_own_column(self, db, cards, column, card, before, expected):

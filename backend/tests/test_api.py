@@ -1,17 +1,28 @@
 """Every address answers with the agreed shape, and every error has one shape."""
 
 import pytest
-from conftest import ADDRESS
 from fastapi.testclient import TestClient
 
 from accountable.db import queries
 from accountable.main import app
+from conftest import ADDRESS
 
 ORGANIZATION = {"id", "name", "website", "industry", "notes", "contact_count", "open_deal_count"}
 CONTACT = {"id", "name", "email", "phone", "job_title", "status", "organization_id", "organization_name"}
 DEAL = {
-    "id", "name", "organization_id", "organization_name", "main_contact_id", "main_contact_name", "stage",
-    "value_cents", "probability", "close_date", "expected_close_date", "is_late", "position",
+    "id",
+    "name",
+    "organization_id",
+    "organization_name",
+    "main_contact_id",
+    "main_contact_name",
+    "stage",
+    "value_cents",
+    "probability",
+    "close_date",
+    "expected_close_date",
+    "is_late",
+    "position",
 }
 ENTRY = {"kind", "id", "at", "contact", "deal"}
 ACTIVITY = ENTRY | {"type", "description", "follow_up_date", "done", "is_overdue"}
@@ -88,7 +99,16 @@ def test_timelines(client):
 def test_dashboard(client):
     dashboard = ok(client.get("/api/dashboard"))
     assert set(dashboard) == {
-        "is_empty", "due_today", "overdue", "late", "attention", "figures", "months", "funnel", "open_by_stage", "recent",
+        "is_empty",
+        "due_today",
+        "overdue",
+        "late",
+        "attention",
+        "figures",
+        "months",
+        "funnel",
+        "open_by_stage",
+        "recent",
     }
     assert set(dashboard["attention"]) == {"overdue", "today", "coming_up"}
     assert len(dashboard["figures"]) == 7
@@ -101,7 +121,9 @@ def test_dashboard(client):
     is_open = [deal for deal in ok(client.get("/api/deals")) if deal["stage"] not in ("Won", "Lost")]
     figures = dashboard["figures"]
     assert figures["open_pipeline_cents"] == sum(deal["value_cents"] for deal in is_open)
-    assert figures["expected_revenue_cents"] == sum(deal["value_cents"] * deal["probability"] for deal in is_open) // 100
+    assert (
+        figures["expected_revenue_cents"] == sum(deal["value_cents"] * deal["probability"] for deal in is_open) // 100
+    )
 
 
 def test_add_edit_and_delete(client):
@@ -109,7 +131,11 @@ def test_add_edit_and_delete(client):
         "organizations": ({"name": "Harbor Foods"}, {"industry": "Retail"}, ORGANIZATION),
         "contacts": ({"name": "Maya Chen"}, {"status": "Customer"}, CONTACT),
         "deals": ({"name": "Dock cameras", "value_cents": 5, "close_date": "2027-01-06"}, {"stage": "Won"}, DEAL),
-        "activities": ({"description": "Called", "happened_at": "2026-12-01T09:00:00Z", "deal_id": 1}, {"type": "Call"}, ACTIVITY),
+        "activities": (
+            {"description": "Called", "happened_at": "2026-12-01T09:00:00Z", "deal_id": 1},
+            {"type": "Call"},
+            ACTIVITY,
+        ),
     }
     for address, (values, changes, fields) in new.items():
         record = ok(client.post(f"/api/{address}", json=values), 201)

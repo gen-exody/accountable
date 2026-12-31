@@ -27,10 +27,14 @@ function run(command, args, options = {}) {
 
 function checkTools() {
   if (Number(process.versions.node.split(".")[0]) < 24) {
-    stop(`Accountable needs Node.js 24 or later, and this is ${process.version}. Install the current version from https://nodejs.org and try again.`);
+    stop(
+      `Accountable needs Node.js 24 or later, and this is ${process.version}. Install the current version from https://nodejs.org and try again.`,
+    );
   }
   if (run("uv", ["--version"], { stdio: "ignore" }).status !== 0) {
-    stop("Accountable needs uv, which runs its Python part. Install it from https://docs.astral.sh/uv/getting-started/installation/, open a new terminal and try again.");
+    stop(
+      "Accountable needs uv, which runs its Python part. Install it from https://docs.astral.sh/uv/getting-started/installation/, open a new terminal and try again.",
+    );
   }
 }
 
@@ -46,11 +50,16 @@ function installPackages() {
     const result = npm?.endsWith(".js")
       ? run(process.execPath, [npm, ...args])
       : run("npm", args, { shell: process.platform === "win32" });
-    if (result.status !== 0) stop("The packages couldn't be installed. The first start needs the internet. Check the connection and try again.");
+    if (result.status !== 0)
+      stop(
+        "The packages couldn't be installed. The first start needs the internet. Check the connection and try again.",
+      );
     writeFileSync(installedLock, lockHash());
   }
   if (run("uv", ["sync", "--quiet"]).status !== 0) {
-    stop("The Python packages couldn't be installed. The first start needs the internet. Check the connection and try again.");
+    stop(
+      "The Python packages couldn't be installed. The first start needs the internet. Check the connection and try again.",
+    );
   }
 }
 
@@ -58,7 +67,10 @@ function installPackages() {
 async function isFree(port) {
   const answered = await new Promise((resolve) => {
     const socket = connect({ port: Number(port), host: "127.0.0.1" });
-    socket.once("connect", () => { socket.destroy(); resolve(true); });
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
     socket.once("error", () => resolve(false));
   });
   if (answered) return false;
@@ -70,9 +82,14 @@ async function isFree(port) {
 }
 
 async function checkPorts() {
-  for (const [port, setting] of [[webPort, "ACCOUNTABLE_WEB_PORT"], [apiPort, "ACCOUNTABLE_API_PORT"]]) {
+  for (const [port, setting] of [
+    [webPort, "ACCOUNTABLE_WEB_PORT"],
+    [apiPort, "ACCOUNTABLE_API_PORT"],
+  ]) {
     if (!(await isFree(port))) {
-      stop(`Port ${port} is already in use. Accountable may be running in another window. If something else is using the port, set ${setting} to a different number and try again.`);
+      stop(
+        `Port ${port} is already in use. Accountable may be running in another window. If something else is using the port, set ${setting} to a different number and try again.`,
+      );
     }
   }
 }
@@ -119,7 +136,10 @@ async function start() {
     { killOthersOn: ["success", "failure"], prefix: "name", prefixColors: ["yellow", "cyan"], outputStream },
   );
 
-  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => { stopping = true; });
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+    process.on(signal, () => {
+      stopping = true;
+    });
   announce();
   try {
     await result;

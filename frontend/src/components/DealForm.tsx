@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
+import type { z } from "zod";
 import { messageOf } from "@/api/client";
 import { useRecords, useSave, useStages } from "@/api/hooks";
 import type { Deal, Stage, StageName } from "@/api/types";
@@ -17,7 +18,29 @@ import { showProblems } from "@/lib/save-form";
 import { dealSchema } from "@/lib/schemas";
 import { applyStage, isOpen } from "@/lib/stages";
 
+type Typed = z.input<typeof dealSchema>;
+type Checked = z.output<typeof dealSchema>;
 type Props = { deal?: Deal; /** The stage a new deal starts at. */ stage?: StageName; onClose: () => void };
+
+const savedValues = (deal: Deal): Typed => ({
+  name: deal.name,
+  value: typedDollars(deal.value_cents),
+  stage: deal.stage,
+  probability: String(deal.probability),
+  close_date: deal.close_date,
+  organization_id: deal.organization_id,
+  main_contact_id: deal.main_contact_id,
+});
+
+const newValues = (stage: StageName, stages: Stage[]): Typed => ({
+  name: "",
+  value: "",
+  stage,
+  probability: String(stages.find(({ name }) => name === stage)?.probability ?? 0),
+  close_date: isOpen(stage) ? "" : today(),
+  organization_id: null,
+  main_contact_id: null,
+});
 
 const titleFor = (deal?: Deal) => (deal ? "Edit deal" : "Add deal");
 
@@ -45,24 +68,13 @@ export function DealForm(props: Props) {
   );
 }
 
-function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Props & { stages: Stage[] }) {
-  const organizations = useRecords("organizations");
-  const contacts = useRecords("contacts");
-  const save = useSave<Deal>("deals");
-  const form = useForm({
+/** The form's fields, and what picking a stage does to them. */
+function useDealForm(deal: Deal | undefined, firstStage: StageName, stages: Stage[]) {
+  const form = useForm<Typed, unknown, Checked>({
     resolver: zodResolver(dealSchema),
-    defaultValues: {
-      name: deal?.name ?? "",
-      value: deal ? typedDollars(deal.value_cents) : "",
-      stage: deal?.stage ?? firstStage,
-      probability: String(deal?.probability ?? stages.find(({ name }) => name === firstStage)?.probability ?? 0),
-      close_date: deal?.close_date ?? (isOpen(firstStage) ? "" : today()),
-      organization_id: deal?.organization_id ?? null,
-      main_contact_id: deal?.main_contact_id ?? null,
-    },
+    defaultValues: deal ? savedValues(deal) : newValues(firstStage, stages),
   });
-  const { errors, isSubmitted } = form.formState;
-  const [stage, closeDate] = useWatch({ control: form.control, name: ["stage", "close_date"] });
+  const { isSubmitted } = form.formState;
   // The date that comes back when an open stage is picked again (D5)
   const expectedDate = useRef(deal?.expected_close_date ?? "");
 
@@ -87,13 +99,25 @@ function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Pr
     form.setValue("close_date", after.close_date, { shouldValidate: isSubmitted });
   }
 
+  return { form, pickStage };
+}
+
+function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Props & { stages: Stage[] }) {
+  const save = useSave<Deal>("deals");
+  const { form, pickStage } = useDealForm(deal, firstStage, stages);
+  const { errors } = form.formState;
+  const [stage, closeDate] = useWatch({ control: form.control, name: ["stage", "close_date"] });
+
   const submit = form.handleSubmit(async (edited) => {
     try {
       let values: object = edited;
       if (deal) {
         const { stage, probability, close_date } = edited;
         // With a new stage, the backend would set these two itself unless they're sent
-        values = { ...changedFields<typeof edited>(deal, edited), ...(stage !== deal.stage && { probability, close_date }) };
+        values = {
+          ...changedFields<typeof edited>(deal, edited),
+          ...(stage !== deal.stage && { probability, close_date }),
+        };
       }
       const saved = await save.mutateAsync({ id: deal?.id, values });
       toast.success(`${saved.name} ${deal ? "saved" : "added"}`);
@@ -174,6 +198,18 @@ function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Pr
           )}
         </Field>
       </div>
+      <LinkFields form={form} deal={deal} />
+    </FormDialog>
+  );
+}
+
+/** Who the deal is with. */
+function LinkFields({ form, deal }: { form: UseFormReturn<Typed, unknown, Checked>; deal?: Deal }) {
+  const organizations = useRecords("organizations");
+  const contacts = useRecords("contacts");
+  const { errors } = form.formState;
+  return (
+    <>
       <Field label="Organization" note="Optional" error={errors.organization_id?.message}>
         {(control) => (
           <Controller
@@ -204,7 +240,11 @@ function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Pr
               <RecordPicker
                 control={control}
                 query={contacts}
-                options={contacts.data?.map(({ id, name, organization_name }) => ({ id, name, detail: organization_name }))}
+                options={contacts.data?.map(({ id, name, organization_name }) => ({
+                  id,
+                  name,
+                  detail: organization_name,
+                }))}
                 value={field.value}
                 valueName={deal?.main_contact_name}
                 noneLabel="No main contact"
@@ -216,6 +256,6 @@ function DealFormDialog({ deal, stage: firstStage = "New", stages, onClose }: Pr
           />
         )}
       </Field>
-    </FormDialog>
+    </>
   );
 }

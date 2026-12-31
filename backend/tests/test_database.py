@@ -4,18 +4,18 @@ import subprocess
 import sys
 
 import pytest
-from conftest import ADDRESS, TODAY
 from fastapi.testclient import TestClient
 from sqlalchemy import insert, inspect
 from sqlalchemy.exc import IntegrityError
 
 from accountable import settings
 from accountable.commands import main
-from accountable.db import connection, queries, sample_data, setup
+from accountable.db import connection, queries, sample_data
 from accountable.db.connection import get_engine
 from accountable.db.tables import activities, contacts, deals, metadata, organizations, stage_changes
 from accountable.main import app
 from accountable.rules import organizations as rules
+from conftest import ADDRESS, TODAY
 
 
 def counts() -> dict[str, int]:
@@ -94,7 +94,9 @@ def test_seed_works_while_the_app_is_running(database):
     with TestClient(app, ADDRESS) as client:
         client.delete("/api/organizations/1")
         assert len(client.get("/api/organizations").json()) == 14
-        done = subprocess.run([sys.executable, "-I", "-m", "accountable.commands", "seed"], capture_output=True, text=True)
+        done = subprocess.run(
+            [sys.executable, "-I", "-m", "accountable.commands", "seed"], check=False, capture_output=True, text=True
+        )
         assert done.returncode == 0, done.stderr
         assert "fresh sample data" in done.stdout
         assert len(client.get("/api/organizations").json()) == 15

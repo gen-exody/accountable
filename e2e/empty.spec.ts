@@ -33,17 +33,36 @@ test("the first deal from the dashboard fills the charts it belongs in (A6)", as
   await dialog(page).getByRole("button", { name: "Add deal" }).click();
   await expect(message(page, "Lab cameras added")).toBeVisible();
   await expect(heading(page, "You're up to date.")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Open pipeline by stage" }).locator("svg").getByText("$12K")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Open pipeline by stage" }).locator("svg").getByText("$12K"),
+  ).toBeVisible();
   await expect(page.getByRole("region", { name: "Sales funnel" }).locator("svg").getByText("$0")).toHaveCount(4);
   await expect(page.getByText("Revenue from the deals you win shows here, month by month.")).toBeVisible();
 });
 
 for (const { path, says, button, name } of [
-  { path: "/organizations", says: "No organizations yet. Add the first company you do business with.", button: "Add organization", name: "Cedar Point Optics" },
-  { path: "/contacts", says: "No contacts yet. Add the first person you deal with.", button: "Add contact", name: "Ada Brook" },
-  { path: "/deals", says: "No deals yet. Add the first sale you're working on.", button: "Add deal", name: "Lab cameras" },
+  {
+    path: "/organizations",
+    says: "No organizations yet. Add the first company you do business with.",
+    button: "Add organization",
+    name: "Cedar Point Optics",
+  },
+  {
+    path: "/contacts",
+    says: "No contacts yet. Add the first person you deal with.",
+    button: "Add contact",
+    name: "Ada Brook",
+  },
+  {
+    path: "/deals",
+    says: "No deals yet. Add the first sale you're working on.",
+    button: "Add deal",
+    name: "Lab cameras",
+  },
 ]) {
-  test(`${path} says what belongs there, and its button adds the first record, whose page is empty too (A6)`, async ({ page }) => {
+  test(`${path} says what belongs there, and its button adds the first record, whose page is empty too (A6)`, async ({
+    page,
+  }) => {
     await page.goto(path);
     await expect(page.getByText(says)).toBeVisible();
     await page.getByRole("button", { name: button }).click();
@@ -57,7 +76,9 @@ for (const { path, says, button, name } of [
     await expect(rows(page)).toHaveCount(1);
     await page.getByRole("link", { name, exact: true }).click();
     await expect(heading(page, name)).toBeVisible();
-    await expect(page.getByText(path === "/organizations" ? "No contacts at this organization yet." : "Nothing here yet.")).toBeVisible();
+    await expect(
+      page.getByText(path === "/organizations" ? "No contacts at this organization yet." : "Nothing here yet."),
+    ).toBeVisible();
     await page.goto("/");
     await expect(page.getByRole("region", { name: "Sales figures" })).toBeVisible();
   });
@@ -73,7 +94,10 @@ test("the lists to pick from say when there's nothing in them yet (A6)", async (
     await dialog(page).getByRole("combobox", { name: label, exact: true }).click();
     await expect(page.getByText(says, { exact: true })).toBeVisible();
     await expect(page.getByText("Nothing matches")).toHaveCount(0);
-    await page.getByPlaceholder(/^Search /).last().fill("harbor");
+    await page
+      .getByPlaceholder(/^Search /)
+      .last()
+      .fill("harbor");
     await expect(page.getByText('Nothing matches "harbor"')).toBeVisible();
     await page.keyboard.press("Escape");
   }

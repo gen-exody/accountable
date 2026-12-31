@@ -9,11 +9,26 @@ const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOStr
 const DEAL = { id: 7, name: "Dock cameras" };
 
 const activity = (changes: Partial<ActivityEntry> = {}): ActivityEntry => ({
-  kind: "activity", id: 1, at: at(28, 9), contact: null, deal: DEAL, type: "Call", description: "Greta is booking the installers.",
-  follow_up_date: null, done: false, is_overdue: false, ...changes,
+  kind: "activity",
+  id: 1,
+  at: at(28, 9),
+  contact: null,
+  deal: DEAL,
+  type: "Call",
+  description: "Greta is booking the installers.",
+  follow_up_date: null,
+  done: false,
+  is_overdue: false,
+  ...changes,
 });
 const stageChange: StageChangeEntry = {
-  kind: "stage_change", id: 1, at: at(27, 14), contact: null, deal: DEAL, from_stage: "Proposal", to_stage: "Negotiation",
+  kind: "stage_change",
+  id: 1,
+  at: at(27, 14),
+  contact: null,
+  deal: DEAL,
+  from_stage: "Proposal",
+  to_stage: "Negotiation",
 };
 
 let user: ReturnType<typeof userEvent.setup>;
@@ -37,7 +52,11 @@ describe("the entries", () => {
 
   it("has Edit and Delete on an activity, and neither on a stage change (T2, T4)", () => {
     show(<Timeline entries={[activity(), stageChange]} />, "/");
-    expect(within(entries()[0]).getAllByRole("button").map((button) => button.title)).toEqual(["Edit", "Delete"]);
+    expect(
+      within(entries()[0])
+        .getAllByRole("button")
+        .map((button) => button.title),
+    ).toEqual(["Edit", "Delete"]);
     expect(within(entries()[1]).queryAllByRole("button")).toEqual([]);
   });
 
@@ -71,7 +90,12 @@ describe("a follow-up", () => {
       "Follow up on Jan 4, 2027",
       "Done, was due Dec 20, 2026",
     ]);
-    expect(screen.getAllByRole("checkbox").map((box) => box.getAttribute("aria-checked"))).toEqual(["false", "false", "false", "true"]);
+    expect(screen.getAllByRole("checkbox").map((box) => box.getAttribute("aria-checked"))).toEqual([
+      "false",
+      "false",
+      "false",
+      "true",
+    ]);
   });
 
   it("is marked done and back (T5)", async () => {

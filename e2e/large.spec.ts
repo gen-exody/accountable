@@ -14,7 +14,8 @@ async function timed(page: Page, action: () => Promise<void>, count: number, fir
         const start = performance.now();
         const check = () => {
           const found = document.querySelectorAll("tbody tr");
-          if (found.length === wantedCount && found[0].querySelector("td")?.textContent === wantedFirst) resolve(performance.now() - start);
+          if (found.length === wantedCount && found[0].querySelector("td")?.textContent === wantedFirst)
+            resolve(performance.now() - start);
           else requestAnimationFrame(check);
         };
         const already = document.querySelectorAll("tbody tr");
@@ -56,6 +57,8 @@ test("a table with 1,000 contacts shows them all, and searches and sorts within 
     sort: await timed(page, () => page.getByRole("button", { name: "Email" }).click(), COUNT, "Contact 0000"),
     filter: await timed(page, () => page.getByRole("button", { name: "Customers" }).click(), 333, "Contact 0002"),
   };
-  console.log(`Milliseconds with ${COUNT} contacts: ${JSON.stringify(times, (_, value) => (typeof value === "number" ? Math.round(value) : value))}`);
+  console.log(
+    `Milliseconds with ${COUNT} contacts: ${JSON.stringify(times, (_, value) => (typeof value === "number" ? Math.round(value) : value))}`,
+  );
   for (const [what, time] of Object.entries(times)) expect(time, what).toBeLessThan(WITHIN);
 });

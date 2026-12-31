@@ -3,11 +3,11 @@
 from datetime import timedelta
 
 import pytest
-from conftest import days
 
 from accountable import clock
 from accountable.errors import NotFound, RuleBroken
 from accountable.rules import activities, contacts, deals
+from conftest import days
 
 
 def ago(**time):
@@ -26,7 +26,10 @@ class TestTimelines:
         make.activity("An hour ago", deal_id=deal["id"], happened_at=ago(hours=1))
         deals.move(db, deal["id"], "Qualified", None)
         assert described(deals.get(db, deal["id"])["timeline"]) == [
-            "New to Qualified", "An hour ago", "Yesterday", "Last week",
+            "New to Qualified",
+            "An hour ago",
+            "Yesterday",
+            "Last week",
         ]
 
     def test_entries_from_the_same_moment_are_in_the_order_they_were_added(self, db, make):
@@ -95,10 +98,17 @@ class TestFollowUps:
 
     def test_editing(self, db, make):
         activity = make.activity(contact_id=make.contact()["id"], follow_up_date=days(1))
-        changes = {"type": "Call", "description": "Left a message", "happened_at": ago(days=3), "follow_up_date": days(5)}
+        changes = {
+            "type": "Call",
+            "description": "Left a message",
+            "happened_at": ago(days=3),
+            "follow_up_date": days(5),
+        }
         edited = activities.edit(db, activity["id"], changes)
         assert {key: edited[key] for key in ("type", "description", "follow_up_date")} == {
-            "type": "Call", "description": "Left a message", "follow_up_date": days(5),
+            "type": "Call",
+            "description": "Left a message",
+            "follow_up_date": days(5),
         }
         assert edited["at"] == ago(days=3)
 

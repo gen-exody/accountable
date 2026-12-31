@@ -13,21 +13,21 @@ import { contactSchema } from "@/lib/schemas";
 
 const STATUSES: ContactStatus[] = ["Lead", "Qualified", "Customer"];
 
+/** What the form starts with: the contact's own details, or an empty form. */
+const startingValues = (contact?: Contact) => ({
+  name: contact?.name ?? "",
+  email: contact?.email ?? "",
+  phone: contact?.phone ?? "",
+  job_title: contact?.job_title ?? "",
+  status: contact?.status ?? "Lead",
+  organization_id: contact?.organization_id ?? null,
+});
+
 /** Adds a contact, or edits the one it's given. */
 export function ContactForm({ contact, onClose }: { contact?: Contact; onClose: () => void }) {
   const organizations = useRecords("organizations");
   const save = useSave<Contact>("contacts");
-  const form = useForm({
-    resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: contact?.name ?? "",
-      email: contact?.email ?? "",
-      phone: contact?.phone ?? "",
-      job_title: contact?.job_title ?? "",
-      status: contact?.status ?? "Lead",
-      organization_id: contact?.organization_id ?? null,
-    },
-  });
+  const form = useForm({ resolver: zodResolver(contactSchema), defaultValues: startingValues(contact) });
   const { errors } = form.formState;
 
   const submit = form.handleSubmit(async (edited) => {

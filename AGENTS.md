@@ -12,8 +12,18 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Testing
+## Checks
 
-Run `npm test` before you finish a piece of work, and fix what fails. It runs the type check, the frontend unit tests (Vitest), the backend unit tests (pytest) and the end-to-end tests (Playwright), and fails if any of them fails. It needs Google Chrome, and nothing else running.
+Run `npm run check` before you finish a piece of work, and fix what fails. It fails if any of these does:
 
-To run one part, use `npm run test:types`, `test:frontend`, `test:backend` or `test:e2e`.
+- Formatting: Prettier and ruff. `npm run format` fixes it
+- Lint: ESLint and ruff, with a maximum complexity of 15 for each function
+- Types: tsc for the frontend and ty for the backend
+- Secrets: gitleaks, in git's history and in the folder. Only the git-ignored `.env` may hold secrets
+- Tests, as in `npm test`: Vitest and pytest, each with at least 80% coverage, then Playwright
+
+It needs gitleaks and Google Chrome, and nothing else running. While you work, `npm run check:quick` runs everything except the end-to-end tests.
+
+To run one part, use `npm run format:check`, `lint`, `secrets`, `test:types`, `test:frontend`, `test:backend` or `test:e2e`.
+
+Fix the code, not the check. Don't turn off a rule, ignore a line or lower a limit without asking the user first.

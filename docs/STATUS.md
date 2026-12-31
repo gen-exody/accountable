@@ -17,7 +17,10 @@ After the first start, Accountable works offline.
 | `npm run dev` | Starts Accountable and prints the address to open |
 | `npm run seed` | Deletes everything and loads fresh sample data |
 | `npm run clear` | Deletes everything and leaves Accountable empty |
-| `npm test` | Runs all the tests, on a database of their own, and fails if any fails or a `test.only` was left in. Needs Google Chrome |
+| `npm test` | Runs the type checks and all the tests, on a database of their own, and fails if any fails, a `test.only` was left in or unit test coverage is under 80%. Needs Google Chrome |
+| `npm run check` | Runs `npm test` and checks the formatting, the code and for leaked secrets. Needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing) |
+| `npm run check:quick` | The same without the end-to-end tests, in under a minute |
+| `npm run format` | Fixes the formatting |
 
 `seed` and `clear` don't ask first, and what they delete can't be recovered.
 
@@ -33,6 +36,7 @@ After the first start, Accountable works offline.
 - The dashboard and the pipeline compared with the chosen mockup in Chrome, at 1440 by 900 and 1280 by 720, and what differed fixed.
 - After the MVP: the docs reorganized. `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 - Coding standards: `AGENTS.md` points to `docs/STANDARDS.md`, and every review checks changes against it.
+- Checks: `npm run check` enforces the formatting, lint, complexity, types, secrets and test coverage. What it found is fixed.
 
 ## Found in review
 
@@ -44,6 +48,17 @@ The `mvp` branch was reviewed against `docs/REVIEW.md` on December 29, 2026. Eac
 | 2 | Important | "Add deal" and "Edit" on a deal do nothing, with no message, when the stages can't be loaded (A5) | Fixed: a dialog says so and offers "Try again" |
 | 3 | Nit | The list for picking an organization or a contact says `Nothing matches ""` when there are none yet, and when it couldn't be loaded | Fixed: it says "No organizations yet" or "No contacts yet", or what went wrong with "Try again" |
 | 4 | Nit | The backend answers requests addressed to any host name, so a malicious website could reach it through the browser (DNS rebinding) | Fixed: it answers only to `localhost` and `127.0.0.1` |
+
+## Found while adding the checks
+
+Each fix has a unit test and a browser test, except the last, which has a unit test only.
+
+| No. | Issue | Status |
+|---|---|---|
+| 1 | On the pipeline, when a move was saved but the board couldn't be loaded again, the card went back while the message said it had moved (A5) | Fixed: the card stays where it was saved |
+| 2 | A delete that couldn't load its numbers had no "Try again" (A5) | Fixed: "Try again" is in the place of "Delete" until they're loaded |
+| 3 | On the sales funnel, the left and right arrow keys went the wrong way, and up and down did nothing (A8) | Fixed: down and right go down the funnel, up and left go back up |
+| 4 | When the backend refused a field and also something that isn't in the form, only the field's problem was shown (A3) | Fixed: the other one is shown below the fields |
 
 ## Still to check, by a person
 

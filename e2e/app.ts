@@ -19,8 +19,12 @@ export async function startApp(): Promise<{ stop: () => Promise<void> }> {
     shell: isWindows,
   });
   let output = "";
-  app.stdout.on("data", (text) => { output += text; });
-  app.stderr.on("data", (text) => { output += text; });
+  app.stdout.on("data", (text) => {
+    output += text;
+  });
+  app.stderr.on("data", (text) => {
+    output += text;
+  });
   const ended = new Promise<void>((resolve) => app.once("exit", () => resolve()));
 
   const deadline = Date.now() + 60_000;

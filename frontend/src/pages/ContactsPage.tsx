@@ -18,12 +18,22 @@ const COLUMNS: RecordColumn<Contact>[] = [
     header: "Name",
     value: ({ name }) => name,
     searched: true,
-    cell: ({ id, name }) => <Link to={`/contacts/${id}`} className="font-semibold hover:underline">{name}</Link>,
+    cell: ({ id, name }) => (
+      <Link to={`/contacts/${id}`} className="font-semibold hover:underline">
+        {name}
+      </Link>
+    ),
   },
   { id: "job_title", header: "Job title", value: ({ job_title }) => job_title, searched: true },
   { id: "organization", header: "Organization", value: ({ organization_name }) => organization_name, searched: true },
   { id: "email", header: "Email", value: ({ email }) => email, searched: true },
-  { id: "phone", header: "Phone", value: ({ phone }) => phone, searched: true, className: "num text-[13px] whitespace-nowrap" },
+  {
+    id: "phone",
+    header: "Phone",
+    value: ({ phone }) => phone,
+    searched: true,
+    className: "num text-[13px] whitespace-nowrap",
+  },
   {
     id: "status",
     header: "Status",
@@ -38,7 +48,9 @@ const statusFrom = (picked: string | null) => STATUSES.find((status) => status =
 
 const STATUS_FILTER: TableFilter<Contact> = {
   name: "status",
-  control: (found, picked, pick) => <StatusFilter contacts={found} status={statusFrom(picked)} onChange={pick} />,
+  Control: ({ found, picked, onPick }) => (
+    <StatusFilter contacts={found} status={statusFrom(picked)} onChange={onPick} />
+  ),
   includes: ({ status }, picked) => status === (statusFrom(picked) ?? status),
 };
 

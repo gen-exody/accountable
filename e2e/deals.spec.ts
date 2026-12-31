@@ -1,5 +1,18 @@
 import {
-  cell, day, deleteDialog, dialog, expect, heading, message, names, pickOption, pickRecord, row, rows, shown, test,
+  cell,
+  day,
+  deleteDialog,
+  dialog,
+  expect,
+  heading,
+  message,
+  names,
+  pickOption,
+  pickRecord,
+  row,
+  rows,
+  shown,
+  test,
 } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
@@ -7,7 +20,9 @@ test.beforeEach(async ({ page }) => {
   await expect(rows(page)).toHaveCount(45);
 });
 
-test("add with only what's required, then edit, and both are still there after a refresh (A3, A4)", async ({ page }) => {
+test("add with only what's required, then edit, and both are still there after a refresh (A3, A4)", async ({
+  page,
+}) => {
   await page.getByRole("button", { name: "Add deal" }).click();
   await dialog(page).getByLabel("Name").fill("Lab cameras");
   await dialog(page).getByLabel("Value (US$)").fill("12,500.50");
@@ -16,7 +31,14 @@ test("add with only what's required, then edit, and both are still there after a
   await expect(message(page, "Lab cameras added")).toBeVisible();
   await page.reload();
   await expect(row(page, "Lab cameras").locator("td")).toHaveText([
-    "Lab cameras", "", "", "New", "$12,500.50", "10%", shown(day(30)), "",
+    "Lab cameras",
+    "",
+    "",
+    "New",
+    "$12,500.50",
+    "10%",
+    shown(day(30)),
+    "",
   ]);
 
   await page.getByRole("button", { name: "Edit Lab cameras" }).click();
@@ -29,7 +51,14 @@ test("add with only what's required, then edit, and both are still there after a
   await expect(message(page, "Lab cameras saved")).toBeVisible();
   await page.reload();
   await expect(row(page, "Lab cameras").locator("td")).toHaveText([
-    "Lab cameras", "Harbor Foods", "Hannah Price", "New", "$13,000", "15%", shown(day(30)), "",
+    "Lab cameras",
+    "Harbor Foods",
+    "Hannah Price",
+    "New",
+    "$13,000",
+    "15%",
+    shown(day(30)),
+    "",
   ]);
 });
 
@@ -65,7 +94,9 @@ test("win a deal in the form, and reopen it (D1 to D6)", async ({ page }) => {
 
 test("late deals have a badge, and a closed deal's date can't be in the future (D7, D8)", async ({ page }) => {
   await expect(rows(page).filter({ hasText: "Late" }).locator("td:first-child")).toHaveText([
-    "Site office setup", "Barn sensors", "Checkouts for nine stores",
+    "Site office setup",
+    "Barn sensors",
+    "Checkouts for nine stores",
   ]);
   await page.getByRole("button", { name: "Edit Barn sensors" }).click();
   await expect(dialog(page).getByText("Late")).toBeVisible();
@@ -83,12 +114,16 @@ test("search and sort (L1, L2)", async ({ page }) => {
   await page.getByRole("button", { name: "Value" }).click();
   await expect.poll(async () => (await names(page))[0]).toBe("Network check");
   await page.getByRole("button", { name: "Value" }).click();
-  await expect.poll(async () => (await names(page)).slice(0, 3)).toEqual(["Managed IT, two years", "Workshop network", "Checkouts for nine stores"]);
+  await expect
+    .poll(async () => (await names(page)).slice(0, 3))
+    .toEqual(["Managed IT, two years", "Workshop network", "Checkouts for nine stores"]);
   await page.getByRole("searchbox").fill("greta");
   await expect.poll(() => names(page)).toEqual(["Dock cameras", "Phone system"]);
 });
 
-test("clicking anywhere on a row opens its page, with links to the organization and contact (L4, D1, D8)", async ({ page }) => {
+test("clicking anywhere on a row opens its page, with links to the organization and contact (L4, D1, D8)", async ({
+  page,
+}) => {
   await cell(page, "Barn sensors", 4).click();
   await expect(page).toHaveURL(/\/deals\/\d+$/);
   await expect(heading(page, "Barn sensors")).toBeVisible();

@@ -89,17 +89,22 @@ def column(db):
 
 @pytest.fixture
 def status_of(db):
-    return lambda contact: queries.contact(db, contact["id"])["status"]
+    def status(contact: dict) -> str:
+        row = queries.contact(db, contact["id"])
+        assert row is not None
+        return row["status"]
+
+    return status
 
 
 @pytest.fixture
 def history_of(db):
     return lambda deal: [
-        (row["from_stage"], row["to_stage"]) for row in sorted(queries.stage_changes_of(db, [deal["id"]]), key=lambda r: r["id"])
+        (row["from_stage"], row["to_stage"])
+        for row in sorted(queries.stage_changes_of(db, [deal["id"]]), key=lambda r: r["id"])
     ]
 
 
 @pytest.fixture
 def count(db):
     return lambda table: queries.count(db, table)
-

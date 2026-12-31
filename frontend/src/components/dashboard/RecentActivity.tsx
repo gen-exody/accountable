@@ -23,7 +23,10 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
                 </p>
               )}
               <p className="text-[12px] wrap-anywhere text-ink-2">
-                <Link to={entry.deal ? `/deals/${entry.deal.id}` : `/contacts/${entry.contact?.id}`} className="text-link">
+                <Link
+                  to={entry.deal ? `/deals/${entry.deal.id}` : `/contacts/${entry.contact?.id}`}
+                  className="text-link"
+                >
                   {(entry.deal ?? entry.contact)?.name}
                 </Link>
                 , <time dateTime={entry.at}>{when(entry.at)}</time>

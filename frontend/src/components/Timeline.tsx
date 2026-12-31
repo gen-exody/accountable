@@ -39,15 +39,31 @@ export function Timeline({ entries, showDeal = false }: Props) {
                   </p>
                 )}
                 <Meta entry={entry} showDeal={showDeal} />
-                {entry.kind === "activity" && entry.follow_up_date && <FollowUp activity={entry} date={entry.follow_up_date} />}
+                {entry.kind === "activity" && entry.follow_up_date && (
+                  <FollowUp activity={entry} date={entry.follow_up_date} />
+                )}
               </div>
               {/* A stage change can't be edited or deleted */}
               {entry.kind === "activity" && (
                 <div className="-my-1 flex-none">
-                  <Button variant="ghost" size="icon-sm" className="text-ink-2" aria-label={`Edit ${entry.type.toLowerCase()}: ${entry.description}`} title="Edit" onClick={() => edit(entry)}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-ink-2"
+                    aria-label={`Edit ${entry.type.toLowerCase()}: ${entry.description}`}
+                    title="Edit"
+                    onClick={() => edit(entry)}
+                  >
                     <Pencil aria-hidden />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" className="text-ink-2 hover:text-alert" aria-label={`Delete ${entry.type.toLowerCase()}: ${entry.description}`} title="Delete" onClick={() => remove(entry)}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-ink-2 hover:text-alert"
+                    aria-label={`Delete ${entry.type.toLowerCase()}: ${entry.description}`}
+                    title="Delete"
+                    onClick={() => remove(entry)}
+                  >
                     <Trash2 aria-hidden />
                   </Button>
                 </div>
@@ -100,7 +116,9 @@ function FollowUp({ activity, date: followUpDate }: { activity: ActivityEntry; d
         {done ? "Done, was due" : "Follow up on"} <span className="num text-[13px]">{date(followUpDate)}</span>
       </p>
       {is_overdue && (
-        <span className="rounded-[6px] bg-alert px-[7px] py-1 text-xs leading-none font-semibold text-white">Overdue</span>
+        <span className="rounded-[6px] bg-alert px-[7px] py-1 text-xs leading-none font-semibold text-white">
+          Overdue
+        </span>
       )}
       {!done && followUpDate === today() && (
         <span className="rounded-[6px] bg-marigold px-[7px] py-1 text-xs leading-none font-semibold">Today</span>

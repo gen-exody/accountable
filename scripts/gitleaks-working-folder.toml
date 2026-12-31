@@ -1,0 +1,7 @@
+# For scanning the working folder only. The scan of git's history uses gitleaks' own rules, so a committed .env still fails.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env, where local secrets belong"
+paths = ['''^(\./)?\.env$''']

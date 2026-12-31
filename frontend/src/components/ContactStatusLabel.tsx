@@ -9,6 +9,8 @@ const STYLE: Record<ContactStatus, string> = {
 
 export function ContactStatusLabel({ status }: { status: ContactStatus }) {
   return (
-    <span className={cn("inline-block rounded-[6px] px-2 py-1 text-xs leading-none font-semibold", STYLE[status])}>{status}</span>
+    <span className={cn("inline-block rounded-[6px] px-2 py-1 text-xs leading-none font-semibold", STYLE[status])}>
+      {status}
+    </span>
   );
 }

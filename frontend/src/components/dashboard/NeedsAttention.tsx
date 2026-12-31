@@ -17,7 +17,8 @@ type GroupKey = (typeof GROUPS)[number]["key"];
 /** A follow-up that was marked done here, and its place in the list at the time. */
 type Kept = { group: GroupKey; index: number; item: AttentionItem };
 
-const idOf = (item: AttentionItem) => (item.kind === "follow_up" ? `activity-${item.activity.id}` : `deal-${item.deal.id}`);
+const idOf = (item: AttentionItem) =>
+  item.kind === "follow_up" ? `activity-${item.activity.id}` : `deal-${item.deal.id}`;
 const isDone = (item: AttentionItem) => item.kind === "follow_up" && item.activity.done;
 
 /** Follow-ups and late deals, by when they're due (B2). */
@@ -37,14 +38,18 @@ export function NeedsAttention({ attention }: { attention: Dashboard["attention"
   function keep(group: GroupKey, index: number, activity: ActivityEntry, itemDate: string) {
     const item: AttentionItem = { kind: "follow_up", date: itemDate, activity: { ...activity, done: true } };
     setKept((current) =>
-      [...current.filter((other) => idOf(other.item) !== idOf(item)), { group, index, item }].sort((a, b) => a.index - b.index),
+      [...current.filter((other) => idOf(other.item) !== idOf(item)), { group, index, item }].sort(
+        (a, b) => a.index - b.index,
+      ),
     );
   }
 
   return (
     <ListPanel title="Needs attention">
       {groups.length === 0 && (
-        <NothingYet>Follow-ups and late deals show here. To add a follow-up, log an activity on a contact or a deal.</NothingYet>
+        <NothingYet>
+          Follow-ups and late deals show here. To add a follow-up, log an activity on a contact or a deal.
+        </NothingYet>
       )}
       {groups.map(({ key, title, items }) => (
         <section key={key} aria-label={title}>
@@ -75,7 +80,9 @@ const ROW = "grid grid-cols-[20px_minmax(0,1fr)] gap-[11px] py-[7px] leading-[1.
 const META = "mt-0.5 flex justify-between gap-2 text-[12.5px]";
 
 const DueDate = ({ date: due, isOverdue }: { date: string; isOverdue: boolean }) => (
-  <span className={cn("num flex-none text-[12px]", isOverdue ? "font-semibold text-alert" : "text-ink-2")}>{date(due)}</span>
+  <span className={cn("num flex-none text-[12px]", isOverdue ? "font-semibold text-alert" : "text-ink-2")}>
+    {date(due)}
+  </span>
 );
 
 function FollowUpRow({ activity, due, onChange }: { activity: ActivityEntry; due: ReactNode; onChange: () => void }) {
@@ -88,7 +95,10 @@ function FollowUpRow({ activity, due, onChange }: { activity: ActivityEntry; due
           <b>{type}:</b> {description}
         </p>
         <p className={META}>
-          <Link to={deal ? `/deals/${deal.id}` : `/contacts/${contact?.id}`} className="text-link min-w-0 wrap-anywhere">
+          <Link
+            to={deal ? `/deals/${deal.id}` : `/contacts/${contact?.id}`}
+            className="text-link min-w-0 wrap-anywhere"
+          >
             {(deal ?? contact)?.name}
           </Link>
           {due}

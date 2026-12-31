@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageName } from "@/api/types";
-import { boardTotals, cardsIn, idBelow, moveDeal, totalsOf } from "@/lib/board";
+import { boardTotals, cardsIn, idBelow, moveDeal, totalsOf, withSaved } from "@/lib/board";
 import { aDeal, STAGES } from "@/test-data";
 
 const TODAY = "2026-12-28";
@@ -33,7 +33,9 @@ describe("totals (P4)", () => {
   });
 
   it("stay exact with the highest values", () => {
-    const deals = Array.from({ length: 50 }, (_, id) => aDeal({ id, value_cents: 100_000_000_000 - 1, probability: 99 }));
+    const deals = Array.from({ length: 50 }, (_, id) =>
+      aDeal({ id, value_cents: 100_000_000_000 - 1, probability: 99 }),
+    );
     expect(totalsOf(deals).expected_cents).toBe(Number((99_999_999_999n * 99n * 50n) / 100n));
   });
 });
@@ -76,5 +78,22 @@ describe("moveDeal (P5)", () => {
     const moved = move(4, "New", 1);
     expect(idBelow(moved, 4)).toBe(2);
     expect(idBelow(moved, 3)).toBeNull();
+  });
+
+  it("puts a saved deal where the backend has it, as the backend returned it", () => {
+    const saved = { ...board[0], stage: "Proposal" as const, position: 1, probability: 45 };
+    const after = withSaved(board, saved);
+    expect(ids(after, "Proposal")).toEqual([4, 1]);
+    expect(cardsIn(after, "New").map(({ id, position }) => [id, position])).toEqual([
+      [2, 0],
+      [3, 1],
+    ]);
+    expect(after.find(({ id }) => id === 1)).toEqual(saved);
+  });
+
+  it("changes nothing for a card that's no longer on the board", () => {
+    expect(move(99, "Won", 0)).toEqual(board);
+    expect(withSaved(board, aDeal({ id: 99, stage: "Won" }))).toEqual(board);
+    expect(idBelow(board, 99)).toBeNull();
   });
 });

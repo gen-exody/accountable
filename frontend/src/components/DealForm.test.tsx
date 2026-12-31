@@ -16,7 +16,8 @@ afterEach(() => {
 });
 
 const field = (label: string) => screen.getByLabelText<HTMLInputElement>(label);
-const problemWith = (label: string) => document.getElementById(field(label).getAttribute("aria-describedby") ?? "")?.textContent;
+const problemWith = (label: string) =>
+  document.getElementById(field(label).getAttribute("aria-describedby") ?? "")?.textContent;
 
 async function open(deal?: Deal, answers: Record<string, unknown> = {}, stage?: StageName) {
   const onClose = vi.fn();
@@ -55,14 +56,21 @@ describe("a new deal", () => {
     await user.type(field("Expected close date"), "2027-01-06");
     await press("Add deal");
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(sent).toEqual([{
-      method: "POST",
-      path: "/deals",
-      body: {
-        name: "Dock cameras", value_cents: 1_960_050, stage: "New", probability: 10, close_date: "2027-01-06",
-        organization_id: null, main_contact_id: null,
+    expect(sent).toEqual([
+      {
+        method: "POST",
+        path: "/deals",
+        body: {
+          name: "Dock cameras",
+          value_cents: 1_960_050,
+          stage: "New",
+          probability: 10,
+          close_date: "2027-01-06",
+          organization_id: null,
+          main_contact_id: null,
+        },
       },
-    }]);
+    ]);
   });
 });
 
@@ -89,7 +97,11 @@ describe("picking a stage", () => {
 
   it("locks the probability for Won and Lost only (D3)", async () => {
     await open(aDeal());
-    for (const [stage, probability, locked] of [["Won", "100", true], ["Lost", "0", true], ["Proposal", "50", false]] as const) {
+    for (const [stage, probability, locked] of [
+      ["Won", "100", true],
+      ["Lost", "0", true],
+      ["Proposal", "50", false],
+    ] as const) {
       await pick(stage);
       expect(field("Probability (%)").value).toBe(probability);
       expect(field("Probability (%)").readOnly).toBe(locked);

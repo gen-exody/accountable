@@ -10,18 +10,18 @@ import { changedFields } from "@/lib/changes";
 import { showProblems } from "@/lib/save-form";
 import { organizationSchema } from "@/lib/schemas";
 
+/** What the form starts with: the organization's own details, or an empty form. */
+const startingValues = (organization?: Organization) => ({
+  name: organization?.name ?? "",
+  website: organization?.website ?? "",
+  industry: organization?.industry ?? "",
+  notes: organization?.notes ?? "",
+});
+
 /** Adds an organization, or edits the one it's given. */
 export function OrganizationForm({ organization, onClose }: { organization?: Organization; onClose: () => void }) {
   const save = useSave<Organization>("organizations");
-  const form = useForm({
-    resolver: zodResolver(organizationSchema),
-    defaultValues: {
-      name: organization?.name ?? "",
-      website: organization?.website ?? "",
-      industry: organization?.industry ?? "",
-      notes: organization?.notes ?? "",
-    },
-  });
+  const form = useForm({ resolver: zodResolver(organizationSchema), defaultValues: startingValues(organization) });
   const { errors } = form.formState;
 
   const submit = form.handleSubmit(async (edited) => {

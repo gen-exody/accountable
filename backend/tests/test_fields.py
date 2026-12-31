@@ -3,12 +3,12 @@
 from datetime import timedelta
 
 import pytest
-from conftest import ADDRESS, days
 from fastapi.testclient import TestClient
 
 from accountable import clock
 from accountable.db import setup
 from accountable.main import app
+from conftest import ADDRESS, days
 
 DEAL = {"name": "Dock cameras", "value_cents": 100, "close_date": "2027-01-06"}
 
@@ -64,12 +64,14 @@ class TestNames:
 @pytest.mark.parametrize(
     ("address", "field", "limit"),
     [
-        ("organizations", "industry", 200), ("organizations", "notes", 5_000),
-        ("contacts", "phone", 200), ("contacts", "job_title", 200),
+        ("organizations", "industry", 200),
+        ("organizations", "notes", 5_000),
+        ("contacts", "phone", 200),
+        ("contacts", "job_title", 200),
     ],
 )
 def test_optional_text(client, address, field, limit):
-    add = lambda value: client.post(f"/api/{address}", json={"name": "Name", field: value})  # noqa: E731
+    add = lambda value: client.post(f"/api/{address}", json={"name": "Name", field: value})
     assert add("x" * limit).json()[field] == "x" * limit
     assert refused(add("x" * (limit + 1)), field) == f"Keep this to {limit:,} characters or fewer."
     assert add("  text  ").json()[field] == "text"
@@ -99,9 +101,20 @@ class TestWebsites:
     @pytest.mark.parametrize(
         "typed",
         [
-            "javascript:alert(1)", "JavaScript:alert(1)", "javascript://harborfoods.com/%0aalert(1)", "javascript:1",
-            "mailto:maya@example.com", "ftp://harborfoods.com", "data:text/html,hello", "file:///etc/passwd",
-            "harbor foods", "harborfoods", "https://", "https://harbor foods.com", "harborfoods.com:shop", "https://.com",
+            "javascript:alert(1)",
+            "JavaScript:alert(1)",
+            "javascript://harborfoods.com/%0aalert(1)",
+            "javascript:1",
+            "mailto:maya@example.com",
+            "ftp://harborfoods.com",
+            "data:text/html,hello",
+            "file:///etc/passwd",
+            "harbor foods",
+            "harborfoods",
+            "https://",
+            "https://harbor foods.com",
+            "harborfoods.com:shop",
+            "https://.com",
         ],
     )
     def test_refused(self, client, typed):
@@ -122,7 +135,9 @@ class TestContacts:
     def test_email(self, client, email):
         assert client.post("/api/contacts", json={"name": "Maya", "email": email}).json()["email"] == email.strip()
 
-    @pytest.mark.parametrize("email", ["maya", "maya@", "@example.com", "maya@example", "a b@example.com", "a@b@c.com", "a@.com"])
+    @pytest.mark.parametrize(
+        "email", ["maya", "maya@", "@example.com", "maya@example", "a b@example.com", "a@b@c.com", "a@.com"]
+    )
     def test_not_an_email(self, client, email):
         response = client.post("/api/contacts", json={"name": "Maya", "email": email})
         assert refused(response, "email") == "Enter an email address, such as name@example.com."
@@ -141,7 +156,9 @@ class TestContacts:
         contact = client.post("/api/contacts", json={"name": "Maya", "organization_id": organization["id"]}).json()
         assert contact["organization_name"] == "Harbor Foods"
         for missing in (999, 0, "1", 2**70):
-            refused(client.patch(f"/api/contacts/{contact['id']}", json={"organization_id": missing}), "organization_id")
+            refused(
+                client.patch(f"/api/contacts/{contact['id']}", json={"organization_id": missing}), "organization_id"
+            )
         emptied = client.patch(f"/api/contacts/{contact['id']}", json={"organization_id": None}).json()
         assert (emptied["organization_id"], emptied["organization_name"]) == (None, None)
 
@@ -152,7 +169,12 @@ class TestDeals:
 
     def test_only_three_fields_are_needed(self, client):
         deal = self.add(client).json()
-        assert (deal["stage"], deal["probability"], deal["organization_id"], deal["main_contact_id"]) == ("New", 10, None, None)
+        assert (deal["stage"], deal["probability"], deal["organization_id"], deal["main_contact_id"]) == (
+            "New",
+            10,
+            None,
+            None,
+        )
 
     @pytest.mark.parametrize(("stage", "probability"), [("Proposal", 50), ("Won", 100), ("Lost", 0)])
     def test_the_probability_starts_at_the_stages_usual_one(self, client, stage, probability):
@@ -200,7 +222,9 @@ class TestDeals:
     def test_every_problem_is_named(self, client):
         response = client.post("/api/deals", json={"name": "", "value_cents": -1})
         assert response.json()["fields"] == {
-            "name": "Enter a name.", "value_cents": "Enter a value of $0 or more.", "close_date": "Enter a close date.",
+            "name": "Enter a name.",
+            "value_cents": "Enter a value of $0 or more.",
+            "close_date": "Enter a close date.",
         }
 
 
@@ -240,7 +264,12 @@ class TestActivities:
 
 
 def test_an_edit_changes_only_the_fields_it_was_sent(client):
-    organization = {"name": "Harbor Foods", "website": "https://harborfoods.com", "industry": "Food", "notes": "Two warehouses"}
+    organization = {
+        "name": "Harbor Foods",
+        "website": "https://harborfoods.com",
+        "industry": "Food",
+        "notes": "Two warehouses",
+    }
     record = client.post("/api/organizations", json=organization).json()
     edited = client.patch(f"/api/organizations/{record['id']}", json={"industry": "Retail"}).json()
     assert edited == {**record, "industry": "Retail"}

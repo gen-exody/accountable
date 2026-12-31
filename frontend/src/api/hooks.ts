@@ -43,7 +43,10 @@ export function useBoard(): Loading<{ deals: Deal[]; stages: Stage[] }> {
 }
 
 export const useRecord = <K extends RecordKind>(kind: K, id: string | number) =>
-  useQuery({ queryKey: [kind, String(id)], queryFn: () => api<Details[K]>("GET", `/${kind}/${encodeURIComponent(id)}`) });
+  useQuery({
+    queryKey: [kind, String(id)],
+    queryFn: () => api<Details[K]>("GET", `/${kind}/${encodeURIComponent(id)}`),
+  });
 
 type Save<V> = { id?: number; values: V };
 

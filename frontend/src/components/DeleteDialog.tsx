@@ -24,10 +24,12 @@ type Props = {
   isDeleting: boolean;
   onDelete: () => void;
   onClose: () => void;
+  /** Loads the numbers again. Only there when they couldn't be loaded, and then it's in the place of Delete (A5). */
+  retry?: { onRetry: () => void; isRetrying: boolean };
 };
 
 /** Asks first and says what will happen, using real numbers (X1 to X4). */
-function DeleteDialog({ title, message, problem, isDeleting, onDelete, onClose }: Props) {
+function DeleteDialog({ title, message, problem, isDeleting, onDelete, onClose, retry }: Props) {
   const returnFocus = useReturnFocus();
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
@@ -39,9 +41,16 @@ function DeleteDialog({ title, message, problem, isDeleting, onDelete, onClose }
         <FormProblem message={problem} />
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button variant="destructive" disabled={!message || isDeleting} onClick={onDelete}>
-            Delete
-          </Button>
+          {/* The keys make them two buttons, so the keyboard isn't left on Delete after Try again */}
+          {retry ? (
+            <Button key="retry" disabled={retry.isRetrying} onClick={retry.onRetry}>
+              Try again
+            </Button>
+          ) : (
+            <Button key="delete" variant="destructive" disabled={!message || isDeleting} onClick={onDelete}>
+              Delete
+            </Button>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -58,7 +67,7 @@ type RecordProps = {
 
 export function DeleteRecordDialog({ kind, record, onClose, onDeleted }: RecordProps) {
   // The counts come from the record's own address
-  const { data, error } = useRecord(kind, record.id);
+  const { data, error, isFetching, refetch } = useRecord(kind, record.id);
   const remove = useDelete(kind);
   const problem = remove.error ?? error;
 
@@ -68,6 +77,7 @@ export function DeleteRecordDialog({ kind, record, onClose, onDeleted }: RecordP
       message={data && (deleteMessage[kind] as (record: typeof data) => string)(data)}
       problem={problem ? messageOf(problem) : undefined}
       isDeleting={remove.isPending}
+      retry={error && !data ? { onRetry: () => void refetch(), isRetrying: isFetching } : undefined}
       onClose={onClose}
       onDelete={() =>
         remove.mutate(record.id, {

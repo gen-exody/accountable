@@ -1,4 +1,4 @@
-import { cell, dialog, expect, heading, names, rows, test } from "./fixtures";
+import { cell, deleteDialog, dialog, expect, heading, message, names, rows, test } from "./fixtures";
 
 // Not "**/api/**", which is also where the frontend's own code for calling the backend is
 const toBackend = (url: URL) => url.pathname.startsWith("/api/");
@@ -57,7 +57,11 @@ test("the section's link clears the search, and Back brings it back (L5)", async
 
 test("an unknown record says so and links back to its list (A7)", async ({ page, expectLogged }) => {
   expectLogged(/404/);
-  for (const [address, kind] of [["/organizations/999", "organization"], ["/contacts/abc", "contact"], ["/deals/0", "deal"]]) {
+  for (const [address, kind] of [
+    ["/organizations/999", "organization"],
+    ["/contacts/abc", "contact"],
+    ["/deals/0", "deal"],
+  ]) {
     await page.goto(address);
     await expect(heading(page, `We couldn't find that ${kind}`)).toBeVisible();
     await page.getByRole("link", { name: `Back to ${kind}s` }).click();
@@ -146,7 +150,23 @@ test("a list to pick from that can't load says so, and Try again loads it (A5)",
   await expect(dialog(page).getByRole("combobox", { name: "Organization" })).toHaveText("Harbor Foods");
 });
 
-test("a save that can't reach the backend keeps the form open with what was typed (A3, A5)", async ({ page, expectLogged }) => {
+test("a delete that can't load its numbers says so, and Try again loads them (A5)", async ({ page, expectLogged }) => {
+  expectLogged(/Failed to load resource/);
+  await page.route("**/api/contacts/*", (route) => route.abort());
+  await page.goto("/contacts");
+  await page.getByRole("button", { name: "Delete Helen Park" }).click();
+  await expect(deleteDialog(page).getByRole("alert")).toContainText("Accountable can't be reached.");
+  await page.unroute("**/api/contacts/*");
+  await deleteDialog(page).getByRole("button", { name: "Try again" }).press("Enter");
+  await expect(deleteDialog(page)).toHaveAccessibleDescription("1 activity will be deleted too.");
+  await deleteDialog(page).getByRole("button", { name: "Delete" }).click();
+  await expect(message(page, "Helen Park deleted")).toBeVisible();
+});
+
+test("a save that can't reach the backend keeps the form open with what was typed (A3, A5)", async ({
+  page,
+  expectLogged,
+}) => {
   expectLogged(/Failed to load resource/);
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Add organization" }).click();

@@ -35,8 +35,22 @@ export function ContactPage() {
                   <Details
                     fields={[
                       { label: "Job title", value: job_title },
-                      { label: "Email", value: email && <a href={`mailto:${email}`} className="text-link">{email}</a> },
-                      { label: "Phone", value: phone && <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="text-link num">{phone}</a> },
+                      {
+                        label: "Email",
+                        value: email && (
+                          <a href={`mailto:${email}`} className="text-link">
+                            {email}
+                          </a>
+                        ),
+                      },
+                      {
+                        label: "Phone",
+                        value: phone && (
+                          <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="text-link num">
+                            {phone}
+                          </a>
+                        ),
+                      },
                     ]}
                   />
                   <LinkedRecords

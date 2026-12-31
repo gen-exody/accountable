@@ -22,7 +22,9 @@ const everything = async (page: Page) => [
 /** Holds back every save until it's let go. */
 async function holdSaves(page: Page) {
   let letGo = () => {};
-  const held = new Promise<void>((resolve) => { letGo = resolve; });
+  const held = new Promise<void>((resolve) => {
+    letGo = resolve;
+  });
   await page.route(isMove, async (route) => {
     await held;
     await route.continue();
@@ -40,7 +42,9 @@ test.beforeEach(async ({ page }) => {
 
 test("cards show what they should, and open the deal (P1, P4, D8)", async ({ page }) => {
   await expect(card(page, "Barn sensors")).toHaveText(`Barn sensorsFieldstone Farms$27,750Late50%${shown(day(-6))}`);
-  await expect(card(page, "Workshop network")).toHaveText(`Workshop networkKestrel Robotics$88,50060%${shown(day(46))}`);
+  await expect(card(page, "Workshop network")).toHaveText(
+    `Workshop networkKestrel Robotics$88,50060%${shown(day(46))}`,
+  );
   await expect(page.getByRole("main").getByText("Late", { exact: true })).toHaveCount(3);
   expect(await Promise.all(STAGES.map((stage) => figures(page, stage)))).toEqual([
     ["5", "$111,950", "$11,195"],
@@ -56,11 +60,17 @@ test("cards show what they should, and open the deal (P1, P4, D8)", async ({ pag
   await expect(heading(page, "Barn sensors")).toBeVisible();
 });
 
-test("the figures change before the save, and the board is the same after a refresh (P2 to P5, D9)", async ({ page }) => {
+test("the figures change before the save, and the board is the same after a refresh (P2 to P5, D9)", async ({
+  page,
+}) => {
   const letGo = await holdSaves(page);
   await drag(page, "Workshop network", { stage: "Negotiation", above: "Managed IT, two years" });
   await expectColumn(page, "Negotiation", [
-    "Dock cameras", "Checkouts for nine stores", "Workshop network", "Managed IT, two years", "Design studio servers",
+    "Dock cameras",
+    "Checkouts for nine stores",
+    "Workshop network",
+    "Managed IT, two years",
+    "Design studio servers",
   ]);
   // $88,500 went from 60% to 75%
   expect(await figures(page, "Proposal")).toEqual(["3", "$82,650", "$41,325"]);
@@ -74,7 +84,9 @@ test("the figures change before the save, and the board is the same after a refr
   await expect(card(page, "Barn sensors")).toHaveText(`Barn sensorsFieldstone Farms$27,750100%${shown(day())}`);
   await expect(openPipeline(page)).toHaveText("$609,750");
   await drag(page, "Network check", { stage: "Qualified", above: "Guest Wi-Fi upgrade" });
-  await expect.poll(async () => (await namesIn(page, "Qualified")).slice(0, 3)).toEqual(["Site office setup", "Network check", "Guest Wi-Fi upgrade"]);
+  await expect
+    .poll(async () => (await namesIn(page, "Qualified")).slice(0, 3))
+    .toEqual(["Site office setup", "Network check", "Guest Wi-Fi upgrade"]);
 
   const before = await everything(page);
   const board = reloaded(page);
@@ -107,24 +119,34 @@ for (const width of [1280, 1440]) {
       await drag(page, "Phone system replacement", { stage: "Proposal", above: "Barn sensors" });
       await drag(page, "Booking kiosks", { stage: "Proposal", above: "Support contract renewal" });
       await expectColumn(page, "Proposal", [
-        "Phone system replacement", "Barn sensors", "Workshop network", "Booking kiosks", "Support contract renewal", "Reception screens",
+        "Phone system replacement",
+        "Barn sensors",
+        "Workshop network",
+        "Booking kiosks",
+        "Support contract renewal",
+        "Reception screens",
       ]);
       await drag(page, "Security cameras", { stage: "Negotiation" });
       await expect.poll(async () => (await namesIn(page, "Negotiation")).at(-1)).toBe("Security cameras");
       await drag(page, "Site office setup", { stage: "Qualified" });
       await expect.poll(async () => (await namesIn(page, "Qualified")).at(-1)).toBe("Site office setup");
 
-      for (const name of await namesIn(page, "New")) await drag(page, name, { stage: "Lost", above: "Cloud phone trial" });
+      for (const name of await namesIn(page, "New"))
+        await drag(page, name, { stage: "Lost", above: "Cloud phone trial" });
       await expectColumn(page, "New", []);
       expect(await figures(page, "New")).toEqual(["0", "$0", "$0"]);
       await drag(page, "Dock cameras", { stage: "New" });
       await expectColumn(page, "New", ["Dock cameras"]);
       const before = await everything(page);
       // Every one of the eight moves is saved
-      await expect.poll(async () => {
-        const response = await page.request.get("/api/deals");
-        return ((await response.json()) as { name: string; stage: string }[]).find(({ name }) => name === "Dock cameras")?.stage;
-      }).toBe("New");
+      await expect
+        .poll(async () => {
+          const response = await page.request.get("/api/deals");
+          return ((await response.json()) as { name: string; stage: string }[]).find(
+            ({ name }) => name === "Dock cameras",
+          )?.stage;
+        })
+        .toBe("New");
       await page.reload();
       await expect.poll(() => everything(page)).toEqual(before);
     });
@@ -148,7 +170,9 @@ for (const width of [1280, 1440]) {
       await expect(link).toBeFocused();
       const place = (await namesIn(page, "Qualified")).indexOf("Phone system replacement");
       await press("Space", "ArrowUp", "Space");
-      await expect.poll(async () => (await namesIn(page, "Qualified")).indexOf("Phone system replacement")).toBe(place - 1);
+      await expect
+        .poll(async () => (await namesIn(page, "Qualified")).indexOf("Phone system replacement"))
+        .toBe(place - 1);
       const after = await everything(page);
       await page.waitForLoadState("networkidle");
       await page.reload();
@@ -175,7 +199,12 @@ test("a failed save puts the card back, with a message (A5)", async ({ page, exp
   const before = await everything(page);
   await page.route(isMove, (route) => route.abort());
   await drag(page, "Dock cameras", { stage: "Won", above: "Robot cell cabling" });
-  await expect(message(page, "Dock cameras wasn't moved. Accountable can't be reached. Check that it's still running, then try again.")).toBeVisible();
+  await expect(
+    message(
+      page,
+      "Dock cameras wasn't moved. Accountable can't be reached. Check that it's still running, then try again.",
+    ),
+  ).toBeVisible();
   await expect.poll(() => everything(page)).toEqual(before);
   // And it can be moved again afterwards
   await page.unroute(isMove);
@@ -183,7 +212,28 @@ test("a failed save puts the card back, with a message (A5)", async ({ page, exp
   await expect(message(page, "Dock cameras moved to Won")).toBeVisible();
 });
 
-test("a card dropped above one that another tab has moved away is refused, and the board loads again", async ({ page, context, expectLogged }) => {
+test("a saved move stays when the board can't be loaded again, and Try again loads it (A5)", async ({
+  page,
+  expectLogged,
+}) => {
+  expectLogged(/Failed to load resource/);
+  await page.route(isList, (route) => route.abort());
+  await drag(page, "Dock cameras", { stage: "Won", above: "Robot cell cabling" });
+  await expect(message(page, "Dock cameras moved to Won")).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("What you see may be out of date.");
+  const kept = await everything(page);
+  expect((await namesIn(page, "Won"))[0]).toBe("Dock cameras");
+  await page.unroute(isList);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(await everything(page)).toEqual(kept);
+});
+
+test("a card dropped above one that another tab has moved away is refused, and the board loads again", async ({
+  page,
+  context,
+  expectLogged,
+}) => {
   expectLogged(/422/);
   const other = await context.newPage();
   await other.goto("/pipeline");
@@ -214,13 +264,19 @@ test("add a deal in a column, and it goes to the top (P6)", async ({ page }) => 
   await expect.poll(async () => (await namesIn(page, "Proposal"))[0]).toBe("Lab cameras");
 });
 
-test("a long column scrolls by itself, with its heading in view, also while a card is held near its edge (P7)", async ({ page }) => {
+test("a long column scrolls by itself, with its heading in view, also while a card is held near its edge (P7)", async ({
+  page,
+}) => {
   const won = cardsIn(page, "Won");
-  await won.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await won.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
   await expect(card(page, "Office move cabling")).toBeInViewport();
   await expect(column(page, "Won").getByRole("heading")).toBeInViewport();
   await expect(column(page, "Won").getByTestId("value")).toBeInViewport();
-  await won.evaluate((element) => { element.scrollTop = 0; });
+  await won.evaluate((element) => {
+    element.scrollTop = 0;
+  });
 
   await lift(page, "Reception screens");
   const box = (await won.boundingBox())!;

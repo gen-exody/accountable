@@ -4,8 +4,6 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
 import pytest
-from conftest import TODAY
-from test_dashboard import AWKWARD_DATES
 
 from accountable import clock
 from accountable.choices import ACTIVITY_TYPES, CONTACT_STATUSES, OPEN_STAGES, STAGE_NAMES, USUAL_PROBABILITY
@@ -13,6 +11,8 @@ from accountable.db import sample_data, setup
 from accountable.db.connection import get_engine
 from accountable.rules import dashboard
 from accountable.schemas import NewContact, NewOrganization
+from conftest import TODAY
+from test_dashboard import AWKWARD_DATES
 
 DATES = [TODAY, *AWKWARD_DATES]
 
@@ -88,7 +88,9 @@ def test_its_the_same_every_time(today, set_today, rows):
 
     def without_dates(data):
         dates = {"created_at", "happened_at", "changed_at", "follow_up_date", "expected_close_date", "closed_date"}
-        return {table: [{k: v for k, v in row.items() if k not in dates} for row in rows] for table, rows in data.items()}
+        return {
+            table: [{k: v for k, v in row.items() if k not in dates} for row in rows] for table, rows in data.items()
+        }
 
     later = today + timedelta(days=100)
     assert without_dates(sample_data.build(later, set_today(later))) == without_dates(rows)
@@ -139,7 +141,9 @@ def test_the_fields_pass_the_checks(rows):
     for organization in rows["organizations"]:
         NewOrganization(**{key: organization[key] for key in ("name", "website", "industry", "notes")})
     for contact in rows["contacts"]:
-        NewContact(**{key: contact[key] for key in ("name", "email", "phone", "job_title", "status", "organization_id")})
+        NewContact(
+            **{key: contact[key] for key in ("name", "email", "phone", "job_title", "status", "organization_id")}
+        )
 
 
 def test_no_time_is_without_a_time_zone(rows):

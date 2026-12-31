@@ -11,8 +11,7 @@ export const STAGE_COLOR: Record<StageName, string> = {
 };
 
 /** A color mixed with white. */
-export const tint = (color: string, percentage: number): string =>
-  `color-mix(in srgb, ${color} ${percentage}%, white)`;
+export const tint = (color: string, percentage: number): string => `color-mix(in srgb, ${color} ${percentage}%, white)`;
 
 /** The pale background of a stage's column on the pipeline. */
 export const columnTint = (stage: StageName): string =>
@@ -43,4 +42,6 @@ export function applyStage<T extends StageFields>(deal: T, stage: StageName, sta
 
 /** The first order of a list of deals: by stage, then by close date, soonest first. */
 export const byStageAndDate = (a: Deal, b: Deal): number =>
-  STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage) || a.close_date.localeCompare(b.close_date) || a.id - b.id;
+  STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage) ||
+  a.close_date.localeCompare(b.close_date) ||
+  a.id - b.id;

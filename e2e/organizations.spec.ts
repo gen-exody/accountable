@@ -28,7 +28,10 @@ test("add with only a name, then edit, and both are still there after a refresh 
   await expect(website).toHaveAttribute("target", "_blank");
 });
 
-test("a website that isn't one is refused beside its field, and nothing typed is lost (A3, O2)", async ({ page, expectLogged }) => {
+test("a website that isn't one is refused beside its field, and nothing typed is lost (A3, O2)", async ({
+  page,
+  expectLogged,
+}) => {
   expectLogged(/422/);
   await page.getByRole("button", { name: "Add organization" }).click();
   await dialog(page).getByRole("button", { name: "Add organization" }).click();
@@ -66,11 +69,18 @@ test("clicking anywhere on a row opens its page, with links to its contacts and 
   await expect(heading(page, "Harbor Foods")).toBeVisible();
   await expect(page).toHaveTitle("Harbor Foods | Accountable");
   await expect(page.getByText("Food distribution")).toBeVisible();
-  await expect(page.getByRole("link", { name: "harborfoods.example.com" })).toHaveAttribute("href", "https://harborfoods.example.com");
+  await expect(page.getByRole("link", { name: "harborfoods.example.com" })).toHaveAttribute(
+    "href",
+    "https://harborfoods.example.com",
+  );
   const contacts = page.getByRole("region", { name: "Contacts" });
   const deals = page.getByRole("region", { name: "Deals" });
   await expect(contacts.getByRole("link")).toHaveText(["Hannah Price", "Luis Ortega", "Maya Chen"]);
-  await expect(deals.getByRole("link")).toHaveText(["Support contract renewal", "Cold store sensors", "Warehouse Wi-Fi"]);
+  await expect(deals.getByRole("link")).toHaveText([
+    "Support contract renewal",
+    "Cold store sensors",
+    "Warehouse Wi-Fi",
+  ]);
 
   await contacts.getByRole("link", { name: "Maya Chen" }).click();
   await expect(heading(page, "Maya Chen")).toBeVisible();
@@ -97,7 +107,9 @@ test("edit and delete from its own page (A3, A4, X1)", async ({ page }) => {
 test("delete asks first with real numbers, and the contacts and deals stay (X1)", async ({ page }) => {
   await page.getByRole("button", { name: "Delete Harbor Foods" }).click();
   await expect(deleteDialog(page).getByRole("heading")).toHaveText("Delete Harbor Foods?");
-  await expect(deleteDialog(page)).toHaveAccessibleDescription("Its 3 contacts and 3 deals stay, with no organization.");
+  await expect(deleteDialog(page)).toHaveAccessibleDescription(
+    "Its 3 contacts and 3 deals stay, with no organization.",
+  );
   await deleteDialog(page).getByRole("button", { name: "Cancel" }).click();
   await expect(rows(page)).toHaveCount(15);
 
@@ -114,5 +126,6 @@ test("delete asks first with real numbers, and the contacts and deals stay (X1)"
   for (const name of ["Maya Chen", "Luis Ortega", "Hannah Price"]) await expect(cell(page, name, 2)).toHaveText("");
   await page.goto("/deals");
   await expect(rows(page)).toHaveCount(45);
-  for (const name of ["Support contract renewal", "Warehouse Wi-Fi", "Cold store sensors"]) await expect(cell(page, name, 1)).toHaveText("");
+  for (const name of ["Support contract renewal", "Warehouse Wi-Fi", "Cold store sensors"])
+    await expect(cell(page, name, 1)).toHaveText("");
 });

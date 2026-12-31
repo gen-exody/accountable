@@ -20,8 +20,31 @@ module-root = "backend"
 testpaths = ["backend/tests"]
 addopts = "-q"
 
+[tool.coverage.run]
+source = ["accountable"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+# Where our own modules are, so that imports of them are sorted after the libraries
+src = ["backend", "backend/tests"]
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
 [dependency-groups]
 dev = [
     "httpx2>=2.18.4",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]

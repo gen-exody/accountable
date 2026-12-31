@@ -16,7 +16,9 @@ const moment = (minutes: number) => {
   return new Date(then.getTime() - then.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
-test("log a call with a follow-up on a contact, edit it, mark it done and back, and delete it (T1, T4, T5, X4)", async ({ page }) => {
+test("log a call with a follow-up on a contact, edit it, mark it done and back, and delete it (T1, T4, T5, X4)", async ({
+  page,
+}) => {
   await open(page, "contacts", "Maya Chen");
   await form(page).getByText("Call", { exact: true }).click();
   await form(page).getByLabel("Description").fill("Maya wants the renewal by Friday.");
@@ -60,7 +62,9 @@ test("log a call with a follow-up on a contact, edit it, mark it done and back, 
   await expect(page.getByText("Sent Maya the renewal.")).toHaveCount(0);
 });
 
-test("what's logged on a deal is in its main contact's timeline too, and can be changed there (T3, T4, T5)", async ({ page }) => {
+test("what's logged on a deal is in its main contact's timeline too, and can be changed there (T3, T4, T5)", async ({
+  page,
+}) => {
   await open(page, "deals", "Dock cameras");
   await form(page).getByLabel("Description").fill("The fuel berth needs a longer cable.");
   await form(page).getByLabel("When it happened").fill(moment(-90));

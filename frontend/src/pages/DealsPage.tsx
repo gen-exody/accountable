@@ -19,7 +19,11 @@ const COLUMNS: RecordColumn<Deal>[] = [
     header: "Name",
     value: ({ name }) => name,
     searched: true,
-    cell: ({ id, name }) => <Link to={`/deals/${id}`} className="font-semibold hover:underline">{name}</Link>,
+    cell: ({ id, name }) => (
+      <Link to={`/deals/${id}`} className="font-semibold hover:underline">
+        {name}
+      </Link>
+    ),
   },
   { id: "organization", header: "Organization", value: ({ organization_name }) => organization_name, searched: true },
   { id: "main_contact", header: "Main contact", value: ({ main_contact_name }) => main_contact_name, searched: true },
@@ -29,8 +33,22 @@ const COLUMNS: RecordColumn<Deal>[] = [
     value: ({ stage }) => STAGE_ORDER.indexOf(stage),
     cell: ({ stage }) => <StageLabel stage={stage} />,
   },
-  { id: "value", header: "Value", value: ({ value_cents }) => value_cents, cell: ({ value_cents }) => money(value_cents), align: "right", className: "num whitespace-nowrap" },
-  { id: "probability", header: "Probability", value: ({ probability }) => probability, cell: ({ probability }) => percent(probability), align: "right", className: "num" },
+  {
+    id: "value",
+    header: "Value",
+    value: ({ value_cents }) => value_cents,
+    cell: ({ value_cents }) => money(value_cents),
+    align: "right",
+    className: "num whitespace-nowrap",
+  },
+  {
+    id: "probability",
+    header: "Probability",
+    value: ({ probability }) => probability,
+    cell: ({ probability }) => percent(probability),
+    align: "right",
+    className: "num",
+  },
   {
     id: "close_date",
     header: "Close date",

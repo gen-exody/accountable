@@ -15,7 +15,11 @@ const COLUMNS: RecordColumn<Organization>[] = [
     header: "Name",
     value: ({ name }) => name,
     searched: true,
-    cell: ({ id, name }) => <Link to={`/organizations/${id}`} className="font-semibold hover:underline">{name}</Link>,
+    cell: ({ id, name }) => (
+      <Link to={`/organizations/${id}`} className="font-semibold hover:underline">
+        {name}
+      </Link>
+    ),
   },
   { id: "industry", header: "Industry", value: ({ industry }) => industry, searched: true },
   {
@@ -26,7 +30,13 @@ const COLUMNS: RecordColumn<Organization>[] = [
     cell: ({ website }) => website && <WebsiteLink website={website} />,
   },
   { id: "contacts", header: "Contacts", value: ({ contact_count }) => contact_count, align: "right", className: "num" },
-  { id: "open_deals", header: "Open deals", value: ({ open_deal_count }) => open_deal_count, align: "right", className: "num" },
+  {
+    id: "open_deals",
+    header: "Open deals",
+    value: ({ open_deal_count }) => open_deal_count,
+    align: "right",
+    className: "num",
+  },
 ];
 
 export function OrganizationsPage() {

@@ -48,11 +48,19 @@ function Fields({ form, title, children }: { form: Form; title?: string; childre
       <div className="flex items-start gap-4">
         <Field label="When it happened" error={errors.happened_at?.message} className="flex-1">
           {(control) => (
-            <Input {...control} type="datetime-local" className="num" max="9999-12-31T23:59" {...form.register("happened_at")} />
+            <Input
+              {...control}
+              type="datetime-local"
+              className="num"
+              max="9999-12-31T23:59"
+              {...form.register("happened_at")}
+            />
           )}
         </Field>
         <Field label="Follow-up date" note="Optional" error={errors.follow_up_date?.message} className="flex-1">
-          {(control) => <Input {...control} type="date" className="num" max="9999-12-31" {...form.register("follow_up_date")} />}
+          {(control) => (
+            <Input {...control} type="date" className="num" max="9999-12-31" {...form.register("follow_up_date")} />
+          )}
         </Field>
         {children}
       </div>
@@ -82,9 +90,15 @@ export function ActivityForm({ on }: { on: { contact_id: number } | { deal_id: n
     return () => clearInterval(timer);
   }, [form, isTimeChanged]);
 
-  const submit = form.handleSubmit(async ({ done: _, ...edited }) => {
+  const submit = form.handleSubmit(async ({ type, description, happened_at, follow_up_date }) => {
     try {
-      const values = { ...edited, ...on, ...(!isTimeChanged && { happened_at: new Date().toISOString() }) };
+      const values = {
+        ...on,
+        type,
+        description,
+        happened_at: isTimeChanged ? happened_at : new Date().toISOString(),
+        follow_up_date,
+      };
       const saved = await save.mutateAsync({ values });
       toast.success(`${saved.type} logged`);
       form.reset(empty());

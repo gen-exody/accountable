@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { LoadState } from "@/components/LoadState";
 import { Page } from "@/components/Page";
 import { PipelineBoard } from "@/components/pipeline/PipelineBoard";
+import { withSaved } from "@/lib/board";
 
 /** The board, connected to the deals list and the stages. */
 export function PipelinePage() {
@@ -16,14 +17,19 @@ export function PipelinePage() {
   const client = useQueryClient();
   const [addingTo, setAddingTo] = useState<StageName | null>(null);
 
-  const move = useCallback(async (deal: Deal, stage: StageName, beforeDealId: number | null) => {
-    try {
-      await moveDeal(deal.id, stage, beforeDealId);
-      if (stage !== deal.stage) toast.success(`${deal.name} moved to ${stage}`);
-    } catch (error) {
-      toast.error(`${deal.name} wasn't moved. ${messageOf(error)}`);
-    }
-  }, []);
+  const move = useCallback(
+    async (deal: Deal, stage: StageName, beforeDealId: number | null) => {
+      try {
+        const saved = await moveDeal(deal.id, stage, beforeDealId);
+        // If the board can't be loaded again, the move is still on it
+        client.setQueryData<Deal[]>(["deals"], (deals) => deals && withSaved(deals, saved));
+        if (stage !== deal.stage) toast.success(`${deal.name} moved to ${stage}`);
+      } catch (error) {
+        toast.error(`${deal.name} wasn't moved. ${messageOf(error)}`);
+      }
+    },
+    [client],
+  );
 
   /** Like after any other save, everything that's loaded is out of date, not only the board. */
   const reload = useCallback(async () => {

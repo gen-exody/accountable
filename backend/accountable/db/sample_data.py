@@ -7,8 +7,16 @@ from accountable.choices import FIRST_STAGE, LOST, OPEN_STAGES, USUAL_PROBABILIT
 
 # Name, industry, notes
 ORGANIZATIONS = [
-    ("Harbor Foods", "Food distribution", "Two warehouses and a cold store. Maya signs off anything under $50,000 herself."),
-    ("Brightwater Hotels", "Hospitality", "Six hotels on the coast. Each property has its own budget, agreed in March."),
+    (
+        "Harbor Foods",
+        "Food distribution",
+        "Two warehouses and a cold store. Maya signs off anything under $50,000 herself.",
+    ),
+    (
+        "Brightwater Hotels",
+        "Hospitality",
+        "Six hotels on the coast. Each property has its own budget, agreed in March.",
+    ),
     ("Kestrel Robotics", "Manufacturing", "Growing fast. A second production line opens next year."),
     ("Juniper Freight", "Logistics", "120 drivers and three depots. Prefers short trials before a full rollout."),
     ("Pinecrest Homes", "Construction", "Needs temporary networks on building sites, usually at short notice."),
@@ -140,17 +148,38 @@ OPEN_DEAL_ACTIVITIES = {
         ("Email", 20, "09:50", "Sent photos of the two kiosk models.", None, False),
     ],
     ("Stockroom scanners", "Summit Outfitters"): [
-        ("Call", 12, "15:30", "Tess counts stock by hand on Mondays. Four scanners would cover the busy stores.", None, False),
+        (
+            "Call",
+            12,
+            "15:30",
+            "Tess counts stock by hand on Mondays. Four scanners would cover the busy stores.",
+            None,
+            False,
+        ),
     ],
     ("Security cameras", "Quarry Road Brewing"): [
         ("Note", 17, "16:10", "Cameras are needed for the yard and the cellar door, not the taproom.", None, False),
     ],
     ("Site office setup", "Pinecrest Homes"): [
-        ("Call", 34, "08:45", "New site opens in spring. They need internet, phones and a printer in two cabins.", None, False),
+        (
+            "Call",
+            34,
+            "08:45",
+            "New site opens in spring. They need internet, phones and a printer in two cabins.",
+            None,
+            False,
+        ),
         ("Email", 21, "13:15", "Tom is waiting for the site address before we can check the coverage.", None, False),
     ],
     ("Guest Wi-Fi upgrade", "Brightwater Hotels"): [
-        ("Call", 19, "11:00", "Guests complain about the signal on the top floor. Two hotels to start with.", None, False),
+        (
+            "Call",
+            19,
+            "11:00",
+            "Guests complain about the signal on the top floor. Two hotels to start with.",
+            None,
+            False,
+        ),
         ("Note", 11, "15:45", "Hotels are quiet in February, which is the best time to install.", None, False),
     ],
     ("Tablets for drivers", "Juniper Freight"): [
@@ -158,7 +187,14 @@ OPEN_DEAL_ACTIVITIES = {
         ("Call", 6, "14:20", "Dana is trying two tablets in the vans first.", 14, False),
     ],
     ("Backup and recovery", "Northgate Dental"): [
-        ("Call", 23, "12:10", "Their last backup was three weeks old. Paul wants this fixed before spring.", None, False),
+        (
+            "Call",
+            23,
+            "12:10",
+            "Their last backup was three weeks old. Paul wants this fixed before spring.",
+            None,
+            False,
+        ),
     ],
     ("Network check", "Tidewater Marine"): [
         ("Email", 16, "09:25", "Ben sent the plan of the yard with the current cable runs.", None, False),
@@ -168,7 +204,14 @@ OPEN_DEAL_ACTIVITIES = {
         ("Email", 10, "16:40", "Sent the revised quote. Check that Walt has it.", -5, False),
     ],
     ("Workshop network", "Kestrel Robotics"): [
-        ("Note", 28, "13:35", "Visited the new line. The network cabinet has to be away from the welding bays.", None, False),
+        (
+            "Note",
+            28,
+            "13:35",
+            "Visited the new line. The network cabinet has to be away from the welding bays.",
+            None,
+            False,
+        ),
         ("Call", 12, "09:15", "Leila has the budget. She is comparing us with one other supplier.", None, False),
     ],
     ("Support contract renewal", "Harbor Foods"): [
@@ -192,7 +235,14 @@ OPEN_DEAL_ACTIVITIES = {
         ("Call", 12, "10:20", "Went through the contract. Priya wants the response times in writing.", -7, False),
     ],
     ("Design studio servers", "Alder and Finch"): [
-        ("Note", 32, "16:00", "The studio is on the second floor with no lift, so delivery needs two people.", None, False),
+        (
+            "Note",
+            32,
+            "16:00",
+            "The studio is on the second floor with no lift, so delivery needs two people.",
+            None,
+            False,
+        ),
         ("Call", 14, "13:25", "Ines asked for one server fewer. Send new prices.", 10, False),
     ],
 }
@@ -357,7 +407,11 @@ def build(today: date, now: datetime) -> dict[str, list[dict]]:
 
     long_ago = at(today - timedelta(days=430), WORKING_DAY_START)
     rows: dict[str, list[dict]] = {
-        "organizations": [], "contacts": [], "deals": [], "activities": [], "stage_changes": [],
+        "organizations": [],
+        "contacts": [],
+        "deals": [],
+        "activities": [],
+        "stage_changes": [],
     }
 
     def add(table: str, created_at: datetime, **values) -> int:
@@ -367,8 +421,15 @@ def build(today: date, now: datetime) -> dict[str, list[dict]]:
 
     def add_activity(happened_at: datetime, kind: str, description: str, follow_up_date: date | None, done: bool, **on):
         add(
-            "activities", happened_at, type=kind, contact_id=on.get("contact_id"), deal_id=on.get("deal_id"),
-            description=description, happened_at=happened_at, follow_up_date=follow_up_date, done=done,
+            "activities",
+            happened_at,
+            type=kind,
+            contact_id=on.get("contact_id"),
+            deal_id=on.get("deal_id"),
+            description=description,
+            happened_at=happened_at,
+            follow_up_date=follow_up_date,
+            done=done,
         )
 
     organization_ids = {None: None}
@@ -381,8 +442,13 @@ def build(today: date, now: datetime) -> dict[str, list[dict]]:
     contact_ids = {}
     for index, (name, organization, job_title, status) in enumerate(CONTACTS):
         contact_ids[name] = add(
-            "contacts", long_ago, name=name, email=f"{name.lower().replace(' ', '.')}@example.com",
-            phone=f"(206) 555-01{index + 10:02}", job_title=job_title, status=status,
+            "contacts",
+            long_ago,
+            name=name,
+            email=f"{name.lower().replace(' ', '.')}@example.com",
+            phone=f"(206) 555-01{index + 10:02}",
+            job_title=job_title,
+            status=status,
             organization_id=organization_ids[organization],
         )
 
@@ -391,24 +457,45 @@ def build(today: date, now: datetime) -> dict[str, list[dict]]:
         open_stages = [FIRST_STAGE, *(moved_to for moved_to, _ in moves if moved_to in OPEN_STAGES)]
         started = min([day for _, day in moves] + [today - timedelta(days=60)]) - timedelta(days=20)
         deal_id = add(
-            "deals", at(started, WORKING_DAY_START), name=name, organization_id=organization_ids[organization],
-            main_contact_id=contact_ids[contact], stage=stage, last_open_stage=open_stages[-1],
-            value_cents=dollars * 100, probability=USUAL_PROBABILITY[stage] if probability is None else probability,
-            expected_close_date=expected, closed_date=closed,
+            "deals",
+            at(started, WORKING_DAY_START),
+            name=name,
+            organization_id=organization_ids[organization],
+            main_contact_id=contact_ids[contact],
+            stage=stage,
+            last_open_stage=open_stages[-1],
+            value_cents=dollars * 100,
+            probability=USUAL_PROBABILITY[stage] if probability is None else probability,
+            expected_close_date=expected,
+            closed_date=closed,
             position=sum(deal["stage"] == stage for deal in rows["deals"]),
         )
         from_stage = FIRST_STAGE
         for index, (to_stage, day) in enumerate(moves):
             # 9:40, 10:55, 12:10 and so on
             changed_at = at(day, time(9 + (40 + index * 75) // 60, (40 + index * 75) % 60))
-            add("stage_changes", changed_at, deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=changed_at)
+            add(
+                "stage_changes",
+                changed_at,
+                deal_id=deal_id,
+                from_stage=from_stage,
+                to_stage=to_stage,
+                changed_at=changed_at,
+            )
             from_stage = to_stage
         return deal_id
 
     for stage, name, organization, contact, dollars, expected_in, probability, moved_days_ago in OPEN_DEALS:
         moves = [(OPEN_STAGES[index + 1], today - timedelta(days=days)) for index, days in enumerate(moved_days_ago)]
         deal_id = add_deal(
-            stage, name, organization, contact, dollars, today + timedelta(days=expected_in), moves, probability=probability
+            stage,
+            name,
+            organization,
+            contact,
+            dollars,
+            today + timedelta(days=expected_in),
+            moves,
+            probability=probability,
         )
         for kind, days_ago, clock_time, description, follow_up_in, done in OPEN_DEAL_ACTIVITIES[name, organization]:
             follow_up_date = None if follow_up_in is None else today + timedelta(days=follow_up_in)
@@ -416,8 +503,12 @@ def build(today: date, now: datetime) -> dict[str, list[dict]]:
             add_activity(happened_at, kind, description, follow_up_date, done, deal_id=deal_id)
 
     closed_deals = [
-        (WON, *deal, _month_back(today, months, day), OPEN_STAGES[-1]) for *deal, months, day in WON_DEALS
-    ] + [(LOST, *deal, today - timedelta(days=days), last_stage) for *deal, days, last_stage in LOST_DEALS]
+        (WON, name, organization, contact, dollars, _month_back(today, months, day), OPEN_STAGES[-1])
+        for name, organization, contact, dollars, months, day in WON_DEALS
+    ] + [
+        (LOST, name, organization, contact, dollars, today - timedelta(days=days), last_stage)
+        for name, organization, contact, dollars, days, last_stage in LOST_DEALS
+    ]
     for index, (stage, name, organization, contact, dollars, closed, last_stage) in enumerate(closed_deals):
         days_before = (30 + index % 5 * 3, 18 + index % 4 * 2, 7 + index % 3 * 2)
         passed = OPEN_STAGES[1 : OPEN_STAGES.index(last_stage) + 1]
@@ -430,8 +521,12 @@ def build(today: date, now: datetime) -> dict[str, list[dict]]:
             day = closed - timedelta(days=days)
             follow_up_date = None if follow_up_after is None else day + timedelta(days=follow_up_after)
             add_activity(
-                at(day, time.fromisoformat(clock_time)), kind, description, follow_up_date,
-                follow_up_date is not None, deal_id=deal_id,
+                at(day, time.fromisoformat(clock_time)),
+                kind,
+                description,
+                follow_up_date,
+                follow_up_date is not None,
+                deal_id=deal_id,
             )
 
     for name, contact_activities in CONTACT_ACTIVITIES.items():

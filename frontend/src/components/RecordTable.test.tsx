@@ -9,10 +9,25 @@ import { show } from "@/test-app";
 import { aDeal } from "@/test-data";
 
 const organization = (id: number, name: string, changes: Partial<Organization> = {}): Organization => ({
-  id, name, website: null, industry: null, notes: null, contact_count: 0, open_deal_count: 0, ...changes,
+  id,
+  name,
+  website: null,
+  industry: null,
+  notes: null,
+  contact_count: 0,
+  open_deal_count: 0,
+  ...changes,
 });
 const contact = (id: number, name: string, changes: Partial<Contact> = {}): Contact => ({
-  id, name, email: null, phone: null, job_title: null, status: "Lead", organization_id: null, organization_name: null, ...changes,
+  id,
+  name,
+  email: null,
+  phone: null,
+  job_title: null,
+  status: "Lead",
+  organization_id: null,
+  organization_name: null,
+  ...changes,
 });
 
 const ORGANIZATIONS = [
@@ -28,8 +43,11 @@ beforeEach(() => {
 });
 
 /** The names in the table, from the top. */
-const names = () => within(screen.getByRole("table")).getAllByRole("link").map((link) => link.textContent)
-  .filter((text) => !text?.includes(".example.com"));
+const names = () =>
+  within(screen.getByRole("table"))
+    .getAllByRole("link")
+    .map((link) => link.textContent)
+    .filter((text) => !text?.includes(".example.com"));
 const sortBy = (heading: string) => user.click(screen.getByRole("button", { name: heading }));
 const search = () => screen.getByRole<HTMLInputElement>("searchbox");
 
@@ -111,7 +129,13 @@ describe("searching (L2, L3)", () => {
   it("covers every column of a contact except the status, together with the filter (C1)", async () => {
     show(<ContactsPage />, "/contacts", {
       "GET /contacts": [
-        contact(1, "Maya Chen", { job_title: "Buyer", organization_name: "Harbor Foods", email: "maya@example.com", phone: "555-0100", status: "Customer" }),
+        contact(1, "Maya Chen", {
+          job_title: "Buyer",
+          organization_name: "Harbor Foods",
+          email: "maya@example.com",
+          phone: "555-0100",
+          status: "Customer",
+        }),
         contact(2, "Lead Belly", { status: "Qualified" }),
         contact(3, "Tom Reyes", { job_title: "Lead Buyer" }),
       ],
@@ -136,7 +160,9 @@ describe("searching (L2, L3)", () => {
   });
 
   it("says when nothing matches, and Clear search brings everything back", async () => {
-    const { router } = show(<OrganizationsPage />, "/organizations?sort=contacts", { "GET /organizations": ORGANIZATIONS });
+    const { router } = show(<OrganizationsPage />, "/organizations?sort=contacts", {
+      "GET /organizations": ORGANIZATIONS,
+    });
     await screen.findByRole("table");
     await user.type(search(), "zebra");
     expect(screen.getByText('No organizations match "zebra"')).toBeTruthy();
@@ -174,18 +200,28 @@ describe("the address (L5)", () => {
   it("keeps both of two quick changes", async () => {
     const router = await open("/contacts?status=Lead&q=harbor");
     expect(names()).toEqual(["Hannah Price"]);
-    await atOnce(() => fireEvent.click(button(/^All/)), () => type(""));
+    await atOnce(
+      () => fireEvent.click(button(/^All/)),
+      () => type(""),
+    );
     expect(router.state.location.search).toBe("");
     expect(names()).toHaveLength(3);
 
-    await atOnce(() => type("harbor"), () => fireEvent.click(button(/^Leads/)), () => fireEvent.click(button("Organization")));
+    await atOnce(
+      () => type("harbor"),
+      () => fireEvent.click(button(/^Leads/)),
+      () => fireEvent.click(button("Organization")),
+    );
     expect(router.state.location.search).toBe("?q=harbor&status=Lead&sort=organization&dir=asc");
     expect(names()).toEqual(["Hannah Price"]);
   });
 
   it("reverses the sort for each of two quick clicks", async () => {
     await open("/contacts");
-    await atOnce(() => fireEvent.click(button("Name")), () => fireEvent.click(button("Name")));
+    await atOnce(
+      () => fireEvent.click(button("Name")),
+      () => fireEvent.click(button("Name")),
+    );
     expect(names()).toEqual(["Hannah Price", "Maya Chen", "Tom Reyes"]);
   });
 

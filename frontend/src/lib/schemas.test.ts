@@ -26,14 +26,25 @@ const deal = {
   organization_id: null,
   main_contact_id: null,
 };
-const activity = { type: "Call", description: "Called Maya.", happened_at: "2026-12-28T09:30", follow_up_date: "", done: false };
+const activity = {
+  type: "Call",
+  description: "Called Maya.",
+  happened_at: "2026-12-28T09:30",
+  follow_up_date: "",
+  done: false,
+};
 
 const SHORT = "Keep this to 200 characters or fewer.";
 const LONG = "Keep this to 5,000 characters or fewer.";
 
 describe("every form", () => {
   it("accepts the required fields alone, and saves the empty ones as nothing", () => {
-    expect(organizationSchema.parse(organization)).toEqual({ name: "Harbor Foods", website: null, industry: null, notes: null });
+    expect(organizationSchema.parse(organization)).toEqual({
+      name: "Harbor Foods",
+      website: null,
+      industry: null,
+      notes: null,
+    });
     expect(contactSchema.parse(contact)).toEqual({ ...contact, email: null, phone: null, job_title: null });
     expect(dealSchema.parse(deal)).toEqual({
       name: "Dock cameras",
@@ -44,7 +55,11 @@ describe("every form", () => {
       organization_id: null,
       main_contact_id: null,
     });
-    expect(activitySchema.parse(activity)).toMatchObject({ description: "Called Maya.", follow_up_date: null, done: false });
+    expect(activitySchema.parse(activity)).toMatchObject({
+      description: "Called Maya.",
+      follow_up_date: null,
+      done: false,
+    });
   });
 
   it.each([
@@ -76,12 +91,18 @@ describe("contact", () => {
   it.each(["maya@example.com", "m.chen+crm@mail.example.co.uk"])("accepts the email %s", (typed) => {
     expect(problems(contactSchema, { ...contact, email: typed })).toEqual({});
   });
-  it.each(["maya", "maya@", "@example.com", "maya@example", "maya@example.", "maya@.com", "a b@example.com", "a@b@example.com"])(
-    "refuses the email %s",
-    (typed) => {
-      expect(problems(contactSchema, { ...contact, email: typed })).toEqual({ email });
-    },
-  );
+  it.each([
+    "maya",
+    "maya@",
+    "@example.com",
+    "maya@example",
+    "maya@example.",
+    "maya@.com",
+    "a b@example.com",
+    "a@b@example.com",
+  ])("refuses the email %s", (typed) => {
+    expect(problems(contactSchema, { ...contact, email: typed })).toEqual({ email });
+  });
 });
 
 describe("deal", () => {
@@ -93,12 +114,18 @@ describe("deal", () => {
   ])("refuses the value %j", (value, message) => {
     expect(problems(dealSchema, { ...deal, value })).toEqual({ value: message });
   });
-  it.each([["0", 0], ["12500.5", 1_250_050], ["1,000,000,000", 100_000_000_000]])("accepts the value %s", (value, cents) => {
+  it.each([
+    ["0", 0],
+    ["12500.5", 1_250_050],
+    ["1,000,000,000", 100_000_000_000],
+  ])("accepts the value %s", (value, cents) => {
     expect(dealSchema.parse({ ...deal, value }).value_cents).toBe(cents);
   });
 
   it.each(["", "-1", "101", "12.5", "ten"])("refuses the probability %j", (probability) => {
-    expect(problems(dealSchema, { ...deal, probability })).toEqual({ probability: "Enter a whole number from 0 to 100." });
+    expect(problems(dealSchema, { ...deal, probability })).toEqual({
+      probability: "Enter a whole number from 0 to 100.",
+    });
   });
   it.each(["0", "100"])("accepts the probability %s", (probability) => {
     expect(dealSchema.parse({ ...deal, probability }).probability).toBe(Number(probability));
@@ -120,14 +147,20 @@ describe("deal", () => {
 
 describe("activity", () => {
   it("needs a description, and the date and time", () => {
-    expect(problems(activitySchema, { ...activity, description: " " })).toEqual({ description: "Enter a description." });
-    expect(problems(activitySchema, { ...activity, happened_at: "" })).toEqual({ happened_at: "Enter the date and time it happened." });
+    expect(problems(activitySchema, { ...activity, description: " " })).toEqual({
+      description: "Enter a description.",
+    });
+    expect(problems(activitySchema, { ...activity, happened_at: "" })).toEqual({
+      happened_at: "Enter the date and time it happened.",
+    });
   });
 
   it("can be earlier, but not in the future (T1)", () => {
     const message = "This can't be in the future. Use the follow-up date for plans.";
     expect(problems(activitySchema, { ...activity, happened_at: "2026-12-28T10:00" })).toEqual({});
-    expect(problems(activitySchema, { ...activity, happened_at: "2026-12-28T10:01" })).toEqual({ happened_at: message });
+    expect(problems(activitySchema, { ...activity, happened_at: "2026-12-28T10:01" })).toEqual({
+      happened_at: message,
+    });
   });
 
   it("sends the time in UTC, and the follow-up as a plain date", () => {

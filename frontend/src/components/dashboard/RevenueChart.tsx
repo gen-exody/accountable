@@ -29,12 +29,23 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
   return (
     <ChartPanel
       title="Revenue won"
-      nothingYet={months.every((row) => row.revenue_cents === 0) && "Revenue from the deals you win shows here, month by month."}
-      table={{ headings: ["Month", "Revenue won"], rows: months.map((row) => [month(row.month, true), money(row.revenue_cents)]) }}
+      nothingYet={
+        months.every((row) => row.revenue_cents === 0) && "Revenue from the deals you win shows here, month by month."
+      }
+      table={{
+        headings: ["Month", "Revenue won"],
+        rows: months.map((row) => [month(row.month, true), money(row.revenue_cents)]),
+      }}
     >
       <AreaChart {...FILL} data={months} margin={{ top: 26, right: 14, bottom: 0, left: 5 }}>
         <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis {...MONTH_AXIS} dataKey="month" ticks={labelledMonths(months)} interval={0} tickFormatter={(value) => month(value)} />
+        <XAxis
+          {...MONTH_AXIS}
+          dataKey="month"
+          ticks={labelledMonths(months)}
+          interval={0}
+          tickFormatter={(value) => month(value)}
+        />
         <YAxis {...AXIS} tickFormatter={(cents) => shortMoney(cents)} tickCount={4} width="auto" tickMargin={2} />
         <Tooltip content={Tip} cursor={{ stroke: "var(--field)" }} isAnimationActive={false} />
         <Area

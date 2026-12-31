@@ -9,7 +9,10 @@ const LONG_TEXT = 5_000;
 const HIGHEST_VALUE_CENTS = 100_000_000_000;
 
 const upTo = (limit: number) =>
-  z.string().trim().max(limit, `Keep this to ${limit.toLocaleString("en-US")} characters or fewer.`);
+  z
+    .string()
+    .trim()
+    .max(limit, `Keep this to ${limit.toLocaleString("en-US")} characters or fewer.`);
 const required = (limit: number, message: string) => upTo(limit).min(1, message);
 /** An empty field is saved as nothing at all. */
 const optional = (limit: number) => upTo(limit).transform((text) => text || null);
@@ -75,7 +78,10 @@ export const activitySchema = z.object({
   happened_at: z
     .string()
     .min(1, "Enter the date and time it happened.")
-    .refine((typed) => !typed || new Date(typed) <= new Date(), "This can't be in the future. Use the follow-up date for plans.")
+    .refine(
+      (typed) => !typed || new Date(typed) <= new Date(),
+      "This can't be in the future. Use the follow-up date for plans.",
+    )
     .transform((typed) => (typed ? new Date(typed).toISOString() : typed)),
   follow_up_date: z.string().transform((date) => date || null),
   done: z.boolean(),

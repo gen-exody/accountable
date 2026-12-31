@@ -46,7 +46,11 @@ export const test = base.extend<Fixtures>({
       context.on("weberror", (error) => logged.push(String(error.error())));
       await use((error) => void expected.push(error));
       expect(logged.filter((line) => !expected.some((error) => error.test(line)))).toEqual([]);
-      for (const error of expected) expect(logged.some((line) => error.test(line)), `${error} was logged`).toBe(true);
+      for (const error of expected)
+        expect(
+          logged.some((line) => error.test(line)),
+          `${error} was logged`,
+        ).toBe(true);
     },
     { auto: true },
   ],
@@ -64,7 +68,8 @@ export function day(offset = 0): string {
 export const shown = (isoDate: string): string =>
   new Date(`${isoDate}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-export const heading = (page: Page, name: string): Locator => page.getByRole("heading", { level: 1, name, exact: true });
+export const heading = (page: Page, name: string): Locator =>
+  page.getByRole("heading", { level: 1, name, exact: true });
 export const dialog = (page: Page): Locator => page.getByRole("dialog");
 export const deleteDialog = (page: Page): Locator => page.getByRole("alertdialog");
 /** The short message after a save. */
@@ -75,14 +80,18 @@ export const message = (page: Page, text: string): Locator =>
 export const rows = (page: Page): Locator => page.getByRole("main").getByRole("table").locator("tbody tr");
 export const row = (page: Page, name: string): Locator =>
   rows(page).filter({ has: page.getByRole("link", { name, exact: true }) });
-export const cell = (page: Page, name: string, position: number): Locator => row(page, name).locator("td").nth(position);
+export const cell = (page: Page, name: string, position: number): Locator =>
+  row(page, name).locator("td").nth(position);
 /** The first column of every row, from the top. */
 export const names = (page: Page): Promise<string[]> => rows(page).locator("td:first-child").allTextContents();
 
 /** Picks a record in a list you can search. */
 export async function pickRecord(page: Page, label: string, name: string) {
   await dialog(page).getByRole("combobox", { name: label, exact: true }).click();
-  await page.getByPlaceholder(/^Search /).last().fill(name);
+  await page
+    .getByPlaceholder(/^Search /)
+    .last()
+    .fill(name);
   await page.getByRole("option", { name }).first().click();
 }
 

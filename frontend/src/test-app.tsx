@@ -10,7 +10,10 @@ type Answer = { status: number; body: unknown };
 export type SentRequest = { method: string; path: string; body: unknown };
 
 /** For a request the backend refuses. */
-export const refusal = (message: string, fields: Record<string, string>): Answer => ({ status: 422, body: { message, fields } });
+export const refusal = (message: string, fields: Record<string, string>): Answer => ({
+  status: 422,
+  body: { message, fields },
+});
 
 /**
  * Shows part of the app at an address, with set answers in place of the backend. Answers are by request, such as
@@ -18,7 +21,12 @@ export const refusal = (message: string, fields: Record<string, string>): Answer
  */
 export function show(element: ReactNode, address: string, answers: Record<string, unknown> = {}) {
   const sent: SentRequest[] = [];
-  const all: Record<string, unknown> = { "GET /stages": STAGES, "GET /organizations": [], "GET /contacts": [], ...answers };
+  const all: Record<string, unknown> = {
+    "GET /stages": STAGES,
+    "GET /organizations": [],
+    "GET /contacts": [],
+    ...answers,
+  };
   vi.stubGlobal("fetch", async (url: string, { method, body }: RequestInit) => {
     const path = url.replace("/api", "");
     const answer = all[`${method} ${path}`];
@@ -37,4 +45,5 @@ export function show(element: ReactNode, address: string, answers: Record<string
   return { sent, router };
 }
 
-const isRefusal = (answer: unknown): answer is Answer => typeof answer === "object" && answer !== null && "status" in answer && "body" in answer;
+const isRefusal = (answer: unknown): answer is Answer =>
+  typeof answer === "object" && answer !== null && "status" in answer && "body" in answer;

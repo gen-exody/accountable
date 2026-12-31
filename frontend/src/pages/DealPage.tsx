@@ -26,7 +26,15 @@ export function DealPage() {
     <Page title={query.data?.name ?? "Deal"}>
       <LoadState query={query} missing={{ kind: "deal", list: "/deals", listName: "deals" }}>
         {(deal) => {
-          const { stage, value_cents, probability, organization_id, organization_name, main_contact_id, main_contact_name } = deal;
+          const {
+            stage,
+            value_cents,
+            probability,
+            organization_id,
+            organization_name,
+            main_contact_id,
+            main_contact_name,
+          } = deal;
           return (
             <>
               <RecordHeader name={deal.name} onEdit={() => edit(deal)} onDelete={() => remove(deal)}>
@@ -41,9 +49,21 @@ export function DealPage() {
                       { label: "Probability", value: <span className="num">{percent(probability)}</span> },
                       { label: "Value", value: <span className="num">{money(value_cents)}</span> },
                       ...(isOpen(stage)
-                        ? [{ label: "Expected revenue", value: <span className="num">{wholeDollars(Math.floor((value_cents * probability) / 100))}</span> }]
+                        ? [
+                            {
+                              label: "Expected revenue",
+                              value: (
+                                <span className="num">
+                                  {wholeDollars(Math.floor((value_cents * probability) / 100))}
+                                </span>
+                              ),
+                            },
+                          ]
                         : []),
-                      { label: isOpen(stage) ? "Expected close date" : "Close date", value: <span className="num">{date(deal.close_date)}</span> },
+                      {
+                        label: isOpen(stage) ? "Expected close date" : "Close date",
+                        value: <span className="num">{date(deal.close_date)}</span>,
+                      },
                     ]}
                   />
                   <LinkedRecords

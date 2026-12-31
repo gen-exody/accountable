@@ -6,12 +6,20 @@ const figure = (page: Page, label: string): Locator =>
   panel(page, "Sales figures").locator("dl > div").filter({ hasText: label }).locator("dd");
 /** A row of the table behind a chart. */
 const chartRow = (page: Page, chart: string, name: string): Locator =>
-  page.getByRole("table", { name: chart }).getByRole("row").filter({ has: page.getByRole("rowheader", { name, exact: true }) }).getByRole("cell");
-const group = (page: Page, name: string): Locator => panel(page, "Needs attention").getByRole("region", { name, exact: true });
+  page
+    .getByRole("table", { name: chart })
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader", { name, exact: true }) })
+    .getByRole("cell");
+const group = (page: Page, name: string): Locator =>
+  panel(page, "Needs attention").getByRole("region", { name, exact: true });
 
 const monthName = (offset: number) => {
   const moment = new Date();
-  return new Date(moment.getFullYear(), moment.getMonth() + offset, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  return new Date(moment.getFullYear(), moment.getMonth() + offset, 1).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
 };
 
 test.beforeEach(async ({ page }) => {
@@ -96,17 +104,26 @@ test("a follow-up can be marked done here, and back (B2, T5)", async ({ page }) 
 
 test("a follow-up that can't be saved goes back to not done, with a message (A5)", async ({ page, expectLogged }) => {
   expectLogged(/Failed to load resource/);
-  await page.route((url) => url.pathname.startsWith("/api/activities"), (route) => route.abort());
+  await page.route(
+    (url) => url.pathname.startsWith("/api/activities"),
+    (route) => route.abort(),
+  );
   const box = group(page, "Overdue").getByRole("checkbox").first();
   await box.click();
-  await expect(message(page, "Accountable can't be reached. Check that it's still running, then try again.")).toBeVisible();
+  await expect(
+    message(page, "Accountable can't be reached. Check that it's still running, then try again."),
+  ).toBeVisible();
   await expect(box).not.toBeChecked();
   await expect(group(page, "Overdue").getByRole("heading")).toHaveText("Overdue 6");
 });
 
 test("the open pipeline and expected revenue match the board, also with cents (B10)", async ({ page }) => {
   await page.goto("/deals");
-  for (const [name, value, probability] of [["Dock cameras", "19,600.35", "33"], ["Barn sensors", "27,750.99", "51"], ["Security cameras", "0.01", "7"]]) {
+  for (const [name, value, probability] of [
+    ["Dock cameras", "19,600.35", "33"],
+    ["Barn sensors", "27,750.99", "51"],
+    ["Security cameras", "0.01", "7"],
+  ]) {
     await page.getByRole("button", { name: `Edit ${name}` }).click();
     await dialog(page).getByLabel("Value (US$)").fill(value);
     await dialog(page).getByLabel("Probability (%)").fill(probability);
@@ -135,7 +152,9 @@ test("the charts show exact figures on hover, and with the arrow keys", async ({
   await hover("Sales funnel", 0.5, 0.1);
   await expect(panel(page, "Sales funnel").locator(".recharts-tooltip-wrapper")).toHaveText("$1,379,100Reached New");
   await hover("Open pipeline by stage", 0.9, 0.5);
-  await expect(panel(page, "Open pipeline by stage").locator(".recharts-tooltip-wrapper")).toHaveText("$221,200$167,560 expectedNegotiation, 4 deals");
+  await expect(panel(page, "Open pipeline by stage").locator(".recharts-tooltip-wrapper")).toHaveText(
+    "$221,200$167,560 expectedNegotiation, 4 deals",
+  );
   await page.mouse.move(300, 20);
 
   await panel(page, "Deals won").locator("svg.recharts-surface").focus();
@@ -143,12 +162,35 @@ test("the charts show exact figures on hover, and with the arrow keys", async ({
   await expect(panel(page, "Deals won").locator(".recharts-tooltip-wrapper")).toContainText("won");
 });
 
-for (const [width, height] of [[1440, 900], [1280, 720]]) {
+test("the arrow keys go down the sales funnel and back up (A8)", async ({ page }) => {
+  await panel(page, "Sales funnel").locator("svg.recharts-surface").focus();
+  for (const [key, stage] of [
+    ["ArrowDown", "Qualified"],
+    ["ArrowRight", "Proposal"],
+    ["ArrowUp", "Qualified"],
+    ["ArrowLeft", "New"],
+  ]) {
+    await page.keyboard.press(key);
+    await expect(panel(page, "Sales funnel").locator(".recharts-tooltip-wrapper")).toContainText(`Reached ${stage}`);
+  }
+});
+
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 720],
+]) {
   test(`everything fits on one screen at ${width} by ${height} (B11)`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
     await expect(panel(page, "Sales figures")).toBeInViewport({ ratio: 1 });
-    for (const name of ["Needs attention", "Revenue won", "Sales funnel", "Deals won", "Open pipeline by stage", "Recent activity"]) {
+    for (const name of [
+      "Needs attention",
+      "Revenue won",
+      "Sales funnel",
+      "Deals won",
+      "Open pipeline by stage",
+      "Recent activity",
+    ]) {
       await expect(panel(page, name)).toBeInViewport({ ratio: 1 });
     }
     await expect(group(page, "Overdue").getByRole("listitem").first()).toBeInViewport({ ratio: 1 });

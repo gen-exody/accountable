@@ -32,7 +32,9 @@ export function ChartPanel({ title, note, table, nothingYet, children }: Props) 
           <thead>
             <tr>
               {table.headings.map((heading) => (
-                <th key={heading} scope="col">{heading}</th>
+                <th key={heading} scope="col">
+                  {heading}
+                </th>
               ))}
             </tr>
           </thead>

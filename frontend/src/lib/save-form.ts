@@ -3,15 +3,19 @@ import { ApiError, messageOf } from "@/api/client";
 
 /** Puts each problem from the backend beside its field, and keeps what was typed. Anything else is shown below the fields. */
 export function showProblems<T extends FieldValues>(
-  form: UseFormReturn<T, unknown, never> | UseFormReturn<T, unknown, any>,
+  form: Pick<UseFormReturn<T>, "getValues" | "setError">,
   error: unknown,
   fieldNames: Partial<Record<string, Path<T>>> = {},
 ) {
-  const problems = error instanceof ApiError ? Object.entries(error.fields) : [];
-  const known = problems.flatMap(([field, message]) => {
-    const name = fieldNames[field] ?? (field as Path<T>);
-    return name in form.getValues() ? [{ name, message }] : [];
-  });
-  known.forEach(({ name, message }, index) => form.setError(name, { message }, { shouldFocus: index === 0 }));
-  if (!known.length) form.setError("root", { message: messageOf(error) });
+  const problems = Object.entries(error instanceof ApiError ? error.fields : {}).map(([field, message]) => ({
+    name: fieldNames[field] ?? (field as Path<T>),
+    message,
+  }));
+  const isInForm = ({ name }: { name: string }) => name in form.getValues();
+  const beside = problems.filter(isInForm);
+  const others = problems.filter((problem) => !isInForm(problem)).map(({ message }) => message);
+
+  beside.forEach(({ name, message }, index) => form.setError(name, { message }, { shouldFocus: index === 0 }));
+  const below = beside.length ? others.join(" ") : messageOf(error);
+  if (below) form.setError("root", { message: below });
 }

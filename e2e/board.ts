@@ -54,10 +54,15 @@ export const watchBoard = (page: Page, milliseconds: number): Promise<string[]> 
     while (performance.now() < end) {
       await new Promise(requestAnimationFrame);
       const now = [...document.querySelectorAll("[data-testid=cards]")]
-        .map((list) => [...list.querySelectorAll("a[href]")].map((link) => {
-          const { x, y } = link.getBoundingClientRect();
-          return `${link.firstElementChild?.textContent}@${Math.round(x)},${Math.round(y)}`;
-        }).join("|")).join(" / ");
+        .map((list) =>
+          [...list.querySelectorAll("a[href]")]
+            .map((link) => {
+              const { x, y } = link.getBoundingClientRect();
+              return `${link.firstElementChild?.textContent}@${Math.round(x)},${Math.round(y)}`;
+            })
+            .join("|"),
+        )
+        .join(" / ");
       if (seen.at(-1) !== now) seen.push(now);
     }
     return seen;

@@ -1,4 +1,13 @@
-import { Bar, BarChart, LabelList, Tooltip, XAxis, YAxis, type BarShapeProps, type XAxisTickContentProps } from "recharts";
+import {
+  Bar,
+  BarChart,
+  LabelList,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type BarShapeProps,
+  type XAxisTickContentProps,
+} from "recharts";
 import type { OpenStageFigure } from "@/api/types";
 import { BAR_CURSOR, BRIEF, ChartPanel, FILL, tip } from "@/components/dashboard/ChartPanel";
 import { money, shortMoney, wholeDollars } from "@/lib/format";
@@ -37,10 +46,18 @@ export function OpenPipelineChart({ stages }: { stages: OpenStageFigure[] }) {
   /** The stage's name, with its expected revenue below. */
   const label = ({ x, y, index, width, visibleTicksCount }: XAxisTickContentProps) => (
     <g>
-      <text className="name" style={Number(width) / visibleTicksCount < 78 ? { fontSize: 11 } : undefined} x={x} y={Number(y) + 9} textAnchor="middle">
+      <text
+        className="name"
+        style={Number(width) / visibleTicksCount < 78 ? { fontSize: 11 } : undefined}
+        x={x}
+        y={Number(y) + 9}
+        textAnchor="middle"
+      >
         {stages[index].stage}
       </text>
-      <text x={x} y={Number(y) + 26} textAnchor="middle">{shortMoney(stages[index].expected_revenue_cents)}</text>
+      <text x={x} y={Number(y) + 26} textAnchor="middle">
+        {shortMoney(stages[index].expected_revenue_cents)}
+      </text>
     </g>
   );
 
@@ -48,7 +65,9 @@ export function OpenPipelineChart({ stages }: { stages: OpenStageFigure[] }) {
     <ChartPanel
       title="Open pipeline by stage"
       note="The solid part is expected revenue"
-      nothingYet={stages.every((row) => row.deal_count === 0) && "The value of your open deals shows here, stage by stage."}
+      nothingYet={
+        stages.every((row) => row.deal_count === 0) && "The value of your open deals shows here, stage by stage."
+      }
       table={{
         headings: ["Stage", "Total value", "Expected revenue"],
         rows: stages.map((row) => [row.stage, money(row.value_cents), wholeDollars(row.expected_revenue_cents)]),
@@ -59,7 +78,14 @@ export function OpenPipelineChart({ stages }: { stages: OpenStageFigure[] }) {
         <YAxis hide domain={[0, "dataMax"]} />
         <Tooltip content={Tip} cursor={BAR_CURSOR} isAnimationActive={false} />
         <Bar {...BRIEF} dataKey="value_cents" shape={StageBar} activeBar>
-          <LabelList dataKey="value_cents" position="top" className="strong" fill="var(--ink)" offset={7} formatter={(cents) => shortMoney(Number(cents))} />
+          <LabelList
+            dataKey="value_cents"
+            position="top"
+            className="strong"
+            fill="var(--ink)"
+            offset={7}
+            formatter={(cents) => shortMoney(Number(cents))}
+          />
         </Bar>
       </BarChart>
     </ChartPanel>

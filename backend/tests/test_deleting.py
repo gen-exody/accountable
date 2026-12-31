@@ -1,7 +1,6 @@
 """What goes with a deleted record and what stays (X1 to X4)."""
 
 import pytest
-from conftest import days
 
 from accountable.db import queries
 from accountable.db.connection import get_engine
@@ -12,6 +11,7 @@ from accountable.db.tables import metadata, stage_changes
 from accountable.db.tables import organizations as organizations_table
 from accountable.errors import NotFound
 from accountable.rules import activities, contacts, deals, organizations
+from conftest import days
 
 
 def test_an_organization_leaves_its_contacts_and_deals(db, make, count):
@@ -26,7 +26,12 @@ def test_an_organization_leaves_its_contacts_and_deals(db, make, count):
     assert (len(record["contacts"]), len(record["deals"])) == (1, 1)
 
     organizations.delete(db, organization["id"])
-    assert (count(organizations_table), count(contacts_table), count(deals_table), count(activities_table)) == (1, 2, 1, 1)
+    assert (count(organizations_table), count(contacts_table), count(deals_table), count(activities_table)) == (
+        1,
+        2,
+        1,
+        1,
+    )
     assert contacts.get(db, contact["id"])["organization_id"] is None
     assert contacts.get(db, contact["id"])["organization_name"] is None
     assert deals.get(db, deal["id"])["organization_id"] is None

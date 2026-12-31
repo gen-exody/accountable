@@ -10,7 +10,7 @@ import {
   type Row,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
 import { useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ export type RecordColumn<T> = {
 export type TableFilter<T> = {
   /** Its name in the address. */
   name: string;
-  control: (found: T[], picked: string | null, pick: (value: string | null) => void) => ReactNode;
+  Control: ComponentType<{ found: T[]; picked: string | null; onPick: (value: string | null) => void }>;
   includes: (record: T, picked: string | null) => boolean;
 };
 
@@ -72,7 +72,16 @@ const compare = (a: unknown, b: unknown): number =>
 /** Whether a record has the text in one of its searched columns, ignoring upper and lower case (L2). */
 const matches = <T,>(record: T, columns: RecordColumn<T>[], text: string): boolean => {
   const wanted = text.trim().toLowerCase();
-  return !wanted || columns.some(({ searched, value }) => searched && String(value(record) ?? "").toLowerCase().includes(wanted));
+  return (
+    !wanted ||
+    columns.some(
+      ({ searched, value }) =>
+        searched &&
+        String(value(record) ?? "")
+          .toLowerCase()
+          .includes(wanted),
+    )
+  );
 };
 
 /** Search, sorting, the Add button, and Edit and Delete on each row (L1 to L6). The address holds the search, sort and filter. */
@@ -181,7 +190,13 @@ export function RecordTable<T extends TableRecord>(props: Props<T>) {
         </div>
       ) : (
         <>
-          {filter?.control(records.filter((record) => matches(record, columns, search)), picked, pick)}
+          {filter && (
+            <filter.Control
+              found={records.filter((record) => matches(record, columns, search))}
+              picked={picked}
+              onPick={pick}
+            />
+          )}
           <div className="panel px-2 pb-2">
             {rows.length > 0 ? (
               <table className="w-full border-separate border-spacing-0">
@@ -209,7 +224,9 @@ export function RecordTable<T extends TableRecord>(props: Props<T>) {
             ) : (
               <div className="grid justify-items-center gap-4 px-6 py-20 text-center">
                 <p className="text-base font-semibold">
-                  {search.trim() ? `No ${title.toLowerCase()} match "${search.trim()}"` : `No ${title.toLowerCase()} here`}
+                  {search.trim()
+                    ? `No ${title.toLowerCase()} match "${search.trim()}"`
+                    : `No ${title.toLowerCase()} here`}
                 </p>
                 <Button variant="outline" onClick={() => (search.trim() ? searchFor("") : pick(null))}>
                   {search.trim() ? "Clear search" : "Show all"}
@@ -242,7 +259,10 @@ function HeaderCell<T>({ column, sorted, onSort }: HeaderProps<T>) {
         )}
       >
         {column.header}
-        <Arrow aria-hidden className={cn("size-3.5", !sorted && "opacity-0 transition-opacity group-hover:opacity-50")} />
+        <Arrow
+          aria-hidden
+          className={cn("size-3.5", !sorted && "opacity-0 transition-opacity group-hover:opacity-50")}
+        />
       </button>
     </th>
   );
@@ -278,10 +298,24 @@ const RecordRow = memo(function RecordRow<T extends TableRecord>({ record, colum
         </td>
       ))}
       <td className="rounded-r-md px-2 py-1 text-right whitespace-nowrap">
-        <Button variant="ghost" size="icon-sm" className="text-ink-2 hover:bg-secondary" aria-label={`Edit ${record.name}`} title="Edit" onClick={() => onEdit(record)}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="text-ink-2 hover:bg-secondary"
+          aria-label={`Edit ${record.name}`}
+          title="Edit"
+          onClick={() => onEdit(record)}
+        >
           <Pencil aria-hidden />
         </Button>
-        <Button variant="ghost" size="icon-sm" className="text-ink-2 hover:bg-secondary hover:text-alert" aria-label={`Delete ${record.name}`} title="Delete" onClick={() => onDelete(record)}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="text-ink-2 hover:bg-secondary hover:text-alert"
+          aria-label={`Delete ${record.name}`}
+          title="Delete"
+          onClick={() => onDelete(record)}
+        >
           <Trash2 aria-hidden />
         </Button>
       </td>

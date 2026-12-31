@@ -12,7 +12,9 @@ export function Details({ fields, twoColumns = false }: Props) {
         {fields.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-[13px] text-ink-2">{label}</dt>
-            <dd className="mt-0.5 whitespace-pre-wrap wrap-anywhere">{value || <span className="text-ink-2">None</span>}</dd>
+            <dd className="mt-0.5 whitespace-pre-wrap wrap-anywhere">
+              {value || <span className="text-ink-2">None</span>}
+            </dd>
           </div>
         ))}
       </dl>

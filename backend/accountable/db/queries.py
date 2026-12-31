@@ -15,7 +15,7 @@ Values = dict[str, Any]
 
 
 def add(db: Connection, table: Table, values: Values) -> int:
-    return db.execute(table.insert().values(**values)).inserted_primary_key[0]
+    return db.execute(table.insert().values(**values).returning(table.c.id)).scalar_one()
 
 
 def change(db: Connection, table: Table, record_id: int, values: Values) -> None:
@@ -47,9 +47,7 @@ def _first(db: Connection, query: Select) -> RowMapping | None:
 
 
 def _organizations() -> Select:
-    contact_count = (
-        select(func.count()).select_from(contacts).where(contacts.c.organization_id == organizations.c.id)
-    )
+    contact_count = select(func.count()).select_from(contacts).where(contacts.c.organization_id == organizations.c.id)
     open_deal_count = (
         select(func.count())
         .select_from(deals)
@@ -137,9 +135,7 @@ def column_length(db: Connection, stage: str) -> int:
 def shift_cards(db: Connection, stage: str, start: int, by: int) -> None:
     """Moves the cards from a place downwards along by one, up or down."""
     db.execute(
-        update(deals)
-        .where(deals.c.stage == stage, deals.c.position >= start)
-        .values(position=deals.c.position + by)
+        update(deals).where(deals.c.stage == stage, deals.c.position >= start).values(position=deals.c.position + by)
     )
 
 
@@ -177,9 +173,7 @@ def activity_count(db: Connection, *, contact_id: int | None = None, deal_id: in
     return db.execute(query).scalar_one()
 
 
-def activities_of(
-    db: Connection, *, contact_id: int | None = None, deal_ids: Iterable[int] = ()
-) -> list[RowMapping]:
+def activities_of(db: Connection, *, contact_id: int | None = None, deal_ids: Iterable[int] = ()) -> list[RowMapping]:
     """Those logged on a contact, together with those logged on any of the deals."""
     on_the_deals = activities.c.deal_id.in_(list(deal_ids))
     if contact_id is None:

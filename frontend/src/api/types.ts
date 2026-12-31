@@ -63,8 +63,7 @@ export type ContactDetail = Contact & { deals: Deal[]; timeline: TimelineEntry[]
 export type DealDetail = Deal & { timeline: TimelineEntry[]; activity_count: number };
 
 export type AttentionItem =
-  | { kind: "follow_up"; date: string; activity: ActivityEntry }
-  | { kind: "late_deal"; date: string; deal: Deal };
+  { kind: "follow_up"; date: string; activity: ActivityEntry } | { kind: "late_deal"; date: string; deal: Deal };
 
 export type StageFigure = { stage: StageName; value_cents: number };
 export type OpenStageFigure = StageFigure & { deal_count: number; expected_revenue_cents: number };

@@ -1,5 +1,5 @@
-import { CircleCheckIcon, OctagonAlertIcon } from "lucide-react"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { CircleCheckIcon, OctagonAlertIcon } from "lucide-react";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 /** The short messages after a save: Midnight, or Raspberry when something went wrong. */
 function Toaster(props: ToasterProps) {
@@ -22,7 +22,7 @@ function Toaster(props: ToasterProps) {
       }}
       {...props}
     />
-  )
+  );
 }
 
-export { Toaster }
+export { Toaster };

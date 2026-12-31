@@ -28,5 +28,12 @@ export default defineConfig({
     setupFiles: ["src/test-setup.ts"],
     // A leftover test.only fails the run, instead of quietly skipping the file's other tests
     allowOnly: false,
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      // The tests themselves and what only they use
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test-*.{ts,tsx}"],
+      reporter: ["text"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

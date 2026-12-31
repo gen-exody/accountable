@@ -5,7 +5,10 @@ import { labelledMonths } from "@/components/dashboard/RevenueChart";
 import { month } from "@/lib/format";
 import { count } from "@/lib/wording";
 
-const Tip = tip<MonthFigure>((row) => ({ figure: `${count(row.deals_won, "deal")} won`, name: month(row.month, true) }));
+const Tip = tip<MonthFigure>((row) => ({
+  figure: `${count(row.deals_won, "deal")} won`,
+  name: month(row.month, true),
+}));
 
 /** The number of deals won in each of the last 12 months (B5). */
 export function DealsWonChart({ months }: { months: MonthFigure[] }) {
@@ -18,11 +21,20 @@ export function DealsWonChart({ months }: { months: MonthFigure[] }) {
     <ChartPanel
       title="Deals won"
       nothingYet={months.every((row) => row.deals_won === 0) && "The deals you win are counted here, month by month."}
-      table={{ headings: ["Month", "Deals won"], rows: months.map((row) => [month(row.month, true), String(row.deals_won)]) }}
+      table={{
+        headings: ["Month", "Deals won"],
+        rows: months.map((row) => [month(row.month, true), String(row.deals_won)]),
+      }}
     >
       <BarChart {...FILL} data={months} margin={{ top: 20, right: 0, bottom: 0, left: 0 }} barCategoryGap="19%">
         <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis {...MONTH_AXIS} dataKey="month" ticks={labelledMonths(months)} interval={0} tickFormatter={(value) => month(value)} />
+        <XAxis
+          {...MONTH_AXIS}
+          dataKey="month"
+          ticks={labelledMonths(months)}
+          interval={0}
+          tickFormatter={(value) => month(value)}
+        />
         {/* Every bar has its number, so the scale needs none */}
         <YAxis hide domain={[0, most]} ticks={lines} />
         <Tooltip content={Tip} cursor={BAR_CURSOR} isAnimationActive={false} />

@@ -22,7 +22,11 @@ export function DashboardPage() {
       <LoadState query={query}>
         {(dashboard) => (
           <>
-            <OpeningLine dashboard={dashboard} onAddDeal={() => setAdding("deal")} onAddContact={() => setAdding("contact")} />
+            <OpeningLine
+              dashboard={dashboard}
+              onAddDeal={() => setAdding("deal")}
+              onAddContact={() => setAdding("contact")}
+            />
             <StatTiles figures={dashboard.figures} />
             <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)_minmax(0,1fr)_212px] grid-rows-[repeat(2,minmax(0,1fr))] gap-3.5 min-[1401px]:grid-cols-[348px_minmax(0,1fr)_minmax(0,1fr)_252px]">
               <NeedsAttention attention={dashboard.attention} />

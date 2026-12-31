@@ -24,7 +24,11 @@ export function OrganizationPage() {
       <LoadState query={query} missing={{ kind: "organization", list: "/organizations", listName: "organizations" }}>
         {(organization) => (
           <>
-            <RecordHeader name={organization.name} onEdit={() => edit(organization)} onDelete={() => remove(organization)} />
+            <RecordHeader
+              name={organization.name}
+              onEdit={() => edit(organization)}
+              onDelete={() => remove(organization)}
+            />
             <div className="grid grid-cols-[320px_minmax(0,1fr)_minmax(0,1fr)] items-start gap-3.5">
               <Details
                 fields={[

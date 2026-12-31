@@ -22,7 +22,7 @@ describe("the opening line (B1)", () => {
 });
 
 /** That many records, which are only counted. */
-const some = <T,>(number: number) => Array.from({ length: number }, () => ({}) as T);
+const some = <T>(number: number) => Array.from({ length: number }, () => ({}) as T);
 
 describe("the delete messages", () => {
   it.each([
