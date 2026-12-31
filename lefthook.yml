@@ -1,0 +1,33 @@
+# What runs on every `git commit`. The tests are left out, so that it stays quick.
+glob_matcher: doublestar
+
+pre-commit:
+  # The checks wait for the formatting, and don't run if it fails
+  piped: true
+  jobs:
+    # The same files as `npm run format`, but only the staged ones
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: format frontend
+            glob:
+              - "{frontend,e2e,scripts,.claude/hooks}/**"
+              - "{eslint.config.js,package.json,.prettierrc.json}"
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: format backend
+            glob: "backend/**/*.py"
+            run: uv run --quiet ruff format {staged_files}
+            stage_fixed: true
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            run: npm run lint
+          - name: types
+            run: npm run test:types
+          - name: secrets
+            run: gitleaks git --pre-commit --staged --no-banner --redact --verbose .
+            fail_text: "Take the secret out of the staged files. If gitleaks isn't installed, see https://github.com/gitleaks/gitleaks#installing"

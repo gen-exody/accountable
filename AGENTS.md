@@ -27,3 +27,11 @@ It needs gitleaks and Google Chrome, and nothing else running. While you work, `
 To run one part, use `npm run format:check`, `lint`, `secrets`, `test:types`, `test:frontend`, `test:backend` or `test:e2e`.
 
 Fix the code, not the check. Don't turn off a rule, ignore a line or lower a limit without asking the user first.
+
+## Hooks
+
+- On each commit, lefthook formats the staged files, then runs lint, types and gitleaks. It's set up in `lefthook.yml`
+- When Claude Code finishes a turn, `npm run check:quick` runs, and a failure comes back once to be fixed
+- Claude Code can't edit the file that holds the secrets, or run a shell command that names it, even in a commit message. Ask the user to make the change
+
+Claude Code's hooks are in `.claude/hooks/` and are turned on in `.claude/settings.json`.

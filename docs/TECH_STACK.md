@@ -34,3 +34,5 @@ The other checks, all part of `npm run check`:
 2. ruff for the backend, for formatting and lint
 3. tsc and ty for types. typescript-eslint doesn't support TypeScript 7 yet, so `typescript` in `package.json` is version 6, only for ESLint, and `@typescript/native` is version 7, which provides `tsc`
 4. gitleaks for secrets, installed separately
+
+lefthook, an npm package, runs the formatting, lint, types and gitleaks on every commit, as `lefthook.yml` says. npm 12 blocks packages' install scripts, so `allowScripts` in `package.json` lets lefthook's run, which sets up the git hook.

@@ -15,12 +15,12 @@
     "clear": "uv run python -I -m accountable.commands clear",
     "check": "npm run check:quick && npm run test:e2e",
     "check:quick": "concurrently --group --timings --max-processes 50% npm:format:check:frontend npm:format:check:backend npm:lint:frontend npm:lint:backend npm:secrets npm:test:types:frontend npm:test:types:backend npm:test:frontend npm:test:backend",
-    "format": "prettier --write frontend e2e scripts eslint.config.js package.json .prettierrc.json && uv run --quiet ruff format backend",
+    "format": "prettier --write frontend e2e scripts .claude/hooks eslint.config.js package.json .prettierrc.json && uv run --quiet ruff format backend",
     "format:check": "npm run format:check:frontend && npm run format:check:backend",
-    "format:check:frontend": "prettier --check frontend e2e scripts eslint.config.js package.json .prettierrc.json",
+    "format:check:frontend": "prettier --check frontend e2e scripts .claude/hooks eslint.config.js package.json .prettierrc.json",
     "format:check:backend": "uv run --quiet ruff format --check backend",
     "lint": "npm run lint:frontend && npm run lint:backend",
-    "lint:frontend": "eslint --max-warnings 0 frontend e2e scripts eslint.config.js",
+    "lint:frontend": "eslint --max-warnings 0 frontend e2e scripts .claude/hooks eslint.config.js",
     "lint:backend": "uv run --quiet ruff check backend",
     "secrets": "gitleaks git --no-banner --redact . && gitleaks dir --no-banner --redact --config scripts/gitleaks-working-folder.toml .",
     "test": "npm run test:types && npm run test:frontend && npm run test:backend && npm run test:e2e",
@@ -42,9 +42,13 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.79.0"
+  },
+  "allowScripts": {
+    "lefthook": true
   },
   "overrides": {
     "eslint-plugin-jsx-a11y": {

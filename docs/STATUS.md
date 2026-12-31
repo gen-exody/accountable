@@ -37,6 +37,7 @@ After the first start, Accountable works offline.
 - After the MVP: the docs reorganized. `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 - Coding standards: `AGENTS.md` points to `docs/STANDARDS.md`, and every review checks changes against it.
 - Checks: `npm run check` enforces the formatting, lint, complexity, types, secrets and test coverage. What it found is fixed.
+- Hooks: every commit formats the staged files, then runs lint, types and gitleaks, so committing needs gitleaks. `npm install` or `npm run dev` sets this up. Claude Code runs `npm run check:quick` when it finishes a turn, and can't edit `.env`.
 
 ## Found in review
 
@@ -62,6 +63,6 @@ Each fix has a unit test and a browser test, except the last, which has a unit t
 
 ## Still to check, by a person
 
-- The four commands on a Mac and on Windows. So far they've only run on Linux (WSL).
+- The four commands and the hooks on a Mac and on Windows. So far they've only run on Linux (WSL).
 - Someone who hasn't seen Accountable starts it from this file alone.
 - The look of each screen, and a full walk-through, before the MVP is called done.
