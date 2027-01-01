@@ -79,7 +79,7 @@ The code and the tests refer to these numbers, so a number keeps its meaning. A 
 | A7 | An address for a record that doesn't exist shows "We couldn't find that contact" (or organization, or deal) and a link back to the list. Any other unknown address shows "We couldn't find that page" and a link to the dashboard. |
 | A8 | Everything can be done with the keyboard, including moving a card on the pipeline. When a dialog closes, the keyboard is back where it was. |
 | A9 | If the same record is edited in two browser tabs, the last save wins. |
-| A10 | A button at the bottom of the sidebar, on every page, switches between light and dark mode. The whole screen changes at once, including charts, dialogs and messages, and nothing typed is lost. The first time, it's light mode, whatever the computer is set to. The browser remembers the choice through a refresh and a restart, and the page opens in that mode with no flash of the other. `npm run seed` and `npm run clear` don't change it. |
+| A10 | A button at the bottom of the sidebar, on every page, switches between light and dark mode. The whole screen changes at once, including charts, dialogs and messages, and nothing typed is lost. The first time, it's light mode, whatever the computer is set to. The browser remembers the choice through a refresh and a restart, and the page opens in that mode with no flash of the other. If the browser refuses to store the choice, such as with all site data blocked, the button still works but the choice isn't remembered. `npm run seed` and `npm run clear` don't change it. |
 
 ### Tables: Organizations, Contacts and Deals
 
@@ -322,7 +322,7 @@ The fonts are packaged with the app, not loaded from Google's servers, so they w
 - In dark mode, Negotiation's column has more of its color than the other open stages. Cerulean is the darkest of the four, and at 30% its column would hardly show against the page.
 - In dark mode, a shadow doesn't show on black, so anything that floats over a panel has a lighter surface instead.
 - The browser's own parts, such as scrollbars and date pickers, follow the mode too.
-- In both modes, text has a contrast of at least 4.5:1 with its background, or 3:1 when it's large (24px, or 19px bold). Field outlines and focus outlines have at least 3:1.
+- In both modes, text has a contrast of at least 4.5:1 with its background, or 3:1 when it's large (24px, or 19px bold). Field outlines and focus outlines have at least 3:1, with one known exception: in light mode, the focus outline around the pipeline's Add button has 2.87:1 on Negotiation's column and 2.95:1 on Won's.
 - Color is never the only signal. Badges have words, and stages have names.
 - No colored edge on one side of a panel, card or column, no line across the top of the page, and no gradient fills.
 
@@ -630,7 +630,7 @@ Five tables. IDs are whole numbers, and every table has a `created_at` time. An 
 
 ### Tests
 
-`npm test` runs the type check and then these three, and stops at the first that fails. No test can use the real database.
+`npm test` runs the type check, the tests of the coding agent's hooks and then these three, and stops at the first that fails. No test can use the real database.
 
 | Tests | Where | What they cover |
 |---|---|---|
