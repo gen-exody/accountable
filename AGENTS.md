@@ -12,6 +12,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When a plan accepts something that differs from `docs/spec.md`, such as a known fault, say so in the spec too. After the merge, the plan is history and nobody reads it
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 ## Checks
@@ -35,5 +37,6 @@ Fix the code, not the check. Don't turn off a rule, ignore a line or lower a lim
 - On each commit, lefthook formats the staged files, then runs lint, types and gitleaks. It's set up in `lefthook.yml`
 - When Claude Code finishes a turn, `npm run check:quick` runs, and a failure comes back once to be fixed
 - Claude Code can't edit the file that holds the secrets, or run a shell command that names it, even in a commit message. Ask the user to make the change
+- Claude Code can't run Python or pip directly. Use `uv run python` and `uv add`
 
 Claude Code's hooks are in `.claude/hooks/` and are turned on in `.claude/settings.json`.

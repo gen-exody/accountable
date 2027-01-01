@@ -37,9 +37,9 @@ After the first start, Accountable works offline.
 - After the MVP: the docs reorganized. `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 - Coding standards: `AGENTS.md` points to `docs/STANDARDS.md`, and every review checks changes against it.
 - Checks: `npm run check` enforces the formatting, lint, complexity, types, secrets and test coverage. What it found is fixed.
-- Hooks: every commit formats the staged files, then runs lint, types and gitleaks, so committing needs gitleaks. `npm install` or `npm run dev` sets this up. Claude Code runs `npm run check:quick` when it finishes a turn, and can't edit `.env`.
+- Hooks: every commit formats the staged files, then runs lint, types and gitleaks, so committing needs gitleaks. `npm install` or `npm run dev` sets this up. Claude Code runs `npm run check:quick` when it finishes a turn, can't edit `.env`, and can't run Python without uv.
 - CI: on every push to any branch, GitHub scans the repo for secrets, then runs `npm run check`. If an end-to-end test fails, the Playwright report is on the run's page, under Artifacts.
-- Improvement step: `AGENTS.md` points to `docs/IMPROVE.md`, which improves the harness at the end of each change.
+- Improvement step: `AGENTS.md` points to `docs/IMPROVE.md`, which improves the harness at the end of each change. It keeps a list of mistakes seen once, so that a second time is noticed.
 - Dark mode: a button at the bottom of the sidebar switches the mode, and the browser remembers it. Every color is a token in `frontend/src/index.css`, with a light and a dark value. End-to-end tests check the button and the contrast in dark mode. Light mode was compared before and after on 98 screens, and only the button differs. Screenshots of both modes are in `docs/changes/dark-mode/`.
 
 ## Found in review
@@ -52,6 +52,15 @@ The `mvp` branch was reviewed against `docs/REVIEW.md` on December 29, 2026. Eac
 | 2 | Important | "Add deal" and "Edit" on a deal do nothing, with no message, when the stages can't be loaded (A5) | Fixed: a dialog says so and offers "Try again" |
 | 3 | Nit | The list for picking an organization or a contact says `Nothing matches ""` when there are none yet, and when it couldn't be loaded | Fixed: it says "No organizations yet" or "No contacts yet", or what went wrong with "Try again" |
 | 4 | Nit | The backend answers requests addressed to any host name, so a malicious website could reach it through the browser (DNS rebinding) | Fixed: it answers only to `localhost` and `127.0.0.1` |
+
+The `dark-mode` branch was reviewed on December 31, 2026.
+
+| No. | Severity | Issue | Status |
+|---|---|---|---|
+| 1 | Nit | When the mode is switched, the pipeline's columns, the buttons and the fields fade for about 150ms while the rest changes straight away (A10). No test covers it | Open |
+| 2 | Nit | In dark mode, a menu opened in a dialog has the dialog's color, so its edge hardly shows. The spec gives both the same color | Open |
+| 3 | Nit | The spec says focus outlines have a contrast of at least 3:1. In light mode, the one around the pipeline's Add button has 2.87:1 on Negotiation and 2.95:1 on Won | Open |
+| 4 | Nit | When the browser refuses to store the mode, the button still works and the choice isn't remembered. The spec doesn't say so | Open |
 
 ## Found while adding the checks
 
