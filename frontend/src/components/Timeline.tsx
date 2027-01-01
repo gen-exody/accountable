@@ -59,7 +59,7 @@ export function Timeline({ entries, showDeal = false }: Props) {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="text-ink-2 hover:text-alert"
+                    className="text-ink-2 hover:text-alert-ink"
                     aria-label={`Delete ${entry.type.toLowerCase()}: ${entry.description}`}
                     title="Delete"
                     onClick={() => remove(entry)}
@@ -121,7 +121,9 @@ function FollowUp({ activity, date: followUpDate }: { activity: ActivityEntry; d
         </span>
       )}
       {!done && followUpDate === today() && (
-        <span className="rounded-[6px] bg-marigold px-[7px] py-1 text-xs leading-none font-semibold">Today</span>
+        <span className="rounded-[6px] bg-marigold px-[7px] py-1 text-xs leading-none font-semibold text-midnight">
+          Today
+        </span>
       )}
     </div>
   );

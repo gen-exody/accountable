@@ -7,41 +7,141 @@
 
 /* The brand's colors, with the darkened shades from docs/spec.md */
 :root {
+  color-scheme: light;
+
   --page: #f0f4f5;
   --panel: #ffffff;
+  /* What floats over a panel: dialogs, menus and a card being dragged */
+  --raised: #ffffff;
+  --shadow: #073b4c;
+  --overlay: rgb(7 59 76 / 0.35);
+
   --ink: #073b4c;
   --ink-2: #456c79;
-  --grid: #dfe7ea;
-  --green: #06d6a0;
+  --link: #0f7698;
   --green-ink: #037d5d;
+  --alert-ink: #d91342;
+
+  /* Messages, a chart's figures on hover, and what's picked. The 2 is for smaller text. */
+  --inverse: #073b4c;
+  --on-inverse: #ffffff;
+  --on-inverse-2: #cdd8db;
+  --message-tick: #06d6a0;
+
+  /* The same in both modes */
+  --midnight: #073b4c;
+  --mist: #cdd8db;
+  --green: #06d6a0;
+  --green-hover: #05c493;
   --marigold: #ffc145;
   --coral: #f78c6b;
   --cerulean: #118ab2;
-  --link: #0f7698;
   --alert: #d91342;
-  --mist: #cdd8db;
+  --alert-hover: #bb1039;
   --field: #7c97a0;
+
+  --qualified: #ffeccb;
+  --customer: #cdf7ec;
+  --scrollbar: #cdd8db;
+
+  --grid: #dfe7ea;
+  --hover-band: rgb(7 59 76 / 0.05);
+  --revenue-fill: #cdf7ec;
+
+  /* Each stage's color, and how much of it is in its column, usually and under a dragged card. The rest is the panel's. */
+  --stage-new: var(--green);
+  --stage-new-column: 26%;
+  --stage-new-column-over: 42%;
+  --stage-qualified: var(--marigold);
+  --stage-qualified-column: 26%;
+  --stage-qualified-column-over: 42%;
+  --stage-proposal: var(--coral);
+  --stage-proposal-column: 26%;
+  --stage-proposal-column-over: 42%;
+  --stage-negotiation: var(--cerulean);
+  --stage-negotiation-column: 26%;
+  --stage-negotiation-column-over: 42%;
+  --stage-won: #073b4c;
+  --stage-won-column: 16%;
+  --stage-won-column-over: 42%;
+  --stage-lost: #cdd8db;
+  --stage-lost-column: 55%;
+  --stage-lost-column-over: 85%;
+  /* The same for the pale part of a bar */
+  --probability-rest: 26%;
+  --total-rest: 28%;
 
   /* The names shadcn/ui uses */
   --background: var(--page);
   --foreground: var(--ink);
   --card: var(--panel);
   --card-foreground: var(--ink);
-  --popover: var(--panel);
+  --popover: var(--raised);
   --popover-foreground: var(--ink);
   --primary: var(--green);
-  --primary-foreground: var(--ink);
+  --primary-foreground: var(--midnight);
   --secondary: #e3ebed;
   --secondary-foreground: var(--ink);
   --muted: var(--page);
   --muted-foreground: var(--ink-2);
   --accent: #e3f1f5;
   --accent-foreground: var(--ink);
-  --destructive: var(--alert);
+  --destructive: var(--alert-ink);
   --border: var(--grid);
   --input: var(--field);
-  --ring: var(--cerulean);
+  --ring: #118ab2;
   --radius: 0.625rem;
+}
+
+/* The same tokens in dark mode */
+.dark {
+  color-scheme: dark;
+
+  --page: #04232e;
+  --panel: #000000;
+  --raised: #0a2f3c;
+  --shadow: #000000;
+  --overlay: rgb(0 0 0 / 0.5);
+
+  --ink: #cdd8db;
+  --ink-2: #9bb2ba;
+  --link: #4db3d8;
+  --green-ink: #5ee6c1;
+  --alert-ink: #f4708f;
+
+  --inverse: #cdd8db;
+  --on-inverse: #073b4c;
+  --on-inverse-2: #073b4c;
+  --message-tick: #037d5d;
+
+  --qualified: #4d3a15;
+  --customer: #024d3a;
+  --scrollbar: #456c79;
+
+  --grid: #1c3842;
+  --hover-band: rgb(205 216 219 / 0.1);
+  --revenue-fill: #012b20;
+
+  --stage-new-column: 30%;
+  --stage-new-column-over: 40%;
+  --stage-qualified-column: 30%;
+  --stage-qualified-column-over: 40%;
+  --stage-proposal-column: 30%;
+  --stage-proposal-column-over: 40%;
+  --stage-negotiation-column: 42%;
+  --stage-negotiation-column-over: 52%;
+  --stage-won: #ffffff;
+  --stage-won-column: 26%;
+  --stage-won-column-over: 36%;
+  --stage-lost: #7c97a0;
+  --stage-lost-column: 34%;
+  --stage-lost-column-over: 44%;
+  --probability-rest: 42%;
+  --total-rest: 42%;
+
+  --secondary: #23444f;
+  --accent: #17465a;
+  --ring: #4db3d8;
 }
 
 @theme inline {
@@ -52,18 +152,28 @@
 
   --color-page: var(--page);
   --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-shadow: var(--shadow);
+  --color-overlay: var(--overlay);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
-  --color-grid: var(--grid);
-  --color-green: var(--green);
-  --color-green-ink: var(--green-ink);
-  --color-marigold: var(--marigold);
-  --color-coral: var(--coral);
-  --color-cerulean: var(--cerulean);
   --color-link: var(--link);
-  --color-alert: var(--alert);
+  --color-green-ink: var(--green-ink);
+  --color-alert-ink: var(--alert-ink);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --color-on-inverse-2: var(--on-inverse-2);
+  --color-message-tick: var(--message-tick);
+  --color-midnight: var(--midnight);
   --color-mist: var(--mist);
+  --color-green: var(--green);
+  --color-green-hover: var(--green-hover);
+  --color-marigold: var(--marigold);
+  --color-alert: var(--alert);
+  --color-alert-hover: var(--alert-hover);
   --color-field: var(--field);
+  --color-qualified: var(--qualified);
+  --color-customer: var(--customer);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -161,7 +271,7 @@
   }
   .scroll-thin {
     scrollbar-width: thin;
-    scrollbar-color: var(--mist) transparent;
+    scrollbar-color: var(--scrollbar) transparent;
   }
 }
 

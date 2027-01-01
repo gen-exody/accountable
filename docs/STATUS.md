@@ -40,6 +40,7 @@ After the first start, Accountable works offline.
 - Hooks: every commit formats the staged files, then runs lint, types and gitleaks, so committing needs gitleaks. `npm install` or `npm run dev` sets this up. Claude Code runs `npm run check:quick` when it finishes a turn, and can't edit `.env`.
 - CI: on every push to any branch, GitHub scans the repo for secrets, then runs `npm run check`. If an end-to-end test fails, the Playwright report is on the run's page, under Artifacts.
 - Improvement step: `AGENTS.md` points to `docs/IMPROVE.md`, which improves the harness at the end of each change.
+- Dark mode: a button at the bottom of the sidebar switches the mode, and the browser remembers it. Every color is a token in `frontend/src/index.css`, with a light and a dark value. End-to-end tests check the button and the contrast in dark mode. Light mode was compared before and after on 98 screens, and only the button differs. Screenshots of both modes are in `docs/changes/dark-mode/`.
 
 ## Found in review
 

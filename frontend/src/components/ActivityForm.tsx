@@ -34,7 +34,7 @@ function Fields({ form, title, children }: { form: Form; title?: string; childre
           {TYPES.map((type) => (
             <label
               key={type}
-              className="cursor-pointer rounded-md px-3.5 py-1 font-medium text-ink-2 transition-colors hover:text-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+              className="cursor-pointer rounded-md px-3.5 py-1 font-medium text-ink-2 transition-colors hover:text-ink has-checked:bg-inverse has-checked:text-on-inverse has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
             >
               <input type="radio" value={type} className="sr-only" {...form.register("type")} />
               {type}

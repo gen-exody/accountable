@@ -311,7 +311,7 @@ const RecordRow = memo(function RecordRow<T extends TableRecord>({ record, colum
         <Button
           variant="ghost"
           size="icon-sm"
-          className="text-ink-2 hover:bg-secondary hover:text-alert"
+          className="text-ink-2 hover:bg-secondary hover:text-alert-ink"
           aria-label={`Delete ${record.name}`}
           title="Delete"
           onClick={() => onDelete(record)}

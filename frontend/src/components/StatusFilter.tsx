@@ -27,11 +27,11 @@ export function StatusFilter({ contacts, status, onChange }: Props) {
           onClick={() => onChange(option.status)}
           className={cn(
             "flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors",
-            status === option.status ? "bg-ink text-white" : "bg-panel hover:bg-secondary",
+            status === option.status ? "bg-inverse text-on-inverse" : "bg-panel hover:bg-secondary",
           )}
         >
           {option.label}
-          <span className={cn("num font-medium", status === option.status ? "text-mist" : "text-ink-2")}>
+          <span className={cn("num font-medium", status === option.status ? "text-on-inverse-2" : "text-ink-2")}>
             {contacts.filter((contact) => !option.status || contact.status === option.status).length}
           </span>
         </button>

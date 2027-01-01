@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/index.css" />
+    <script>
+      // Before anything is drawn, so a page in dark mode never opens with a flash of light. src/lib/mode.ts stores it
+      try {
+        if (localStorage.getItem("accountable-mode") === "dark") document.documentElement.classList.add("dark");
+      } catch {
+        // The browser blocks storage, so it's light
+      }
+    </script>
     <title>Accountable</title>
   </head>
   <body>

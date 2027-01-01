@@ -5,7 +5,7 @@ import { DealCard } from "@/components/pipeline/DealCard";
 import { StageLabel } from "@/components/StageLabel";
 import { totalsOf } from "@/lib/board";
 import { money, wholeDollars } from "@/lib/format";
-import { columnTint, STAGE_COLOR, tint } from "@/lib/stages";
+import { columnTint } from "@/lib/stages";
 
 type Props = { stage: StageName; cards: Deal[]; onAdd: (stage: StageName) => void };
 
@@ -18,11 +18,7 @@ export function PipelineColumn({ stage, cards, onAdd }: Props) {
         <section
           aria-label={stage}
           className="flex min-h-0 min-w-0 flex-col rounded-xl px-2 pt-3 transition-colors duration-150"
-          style={{
-            background: snapshot.isDraggingOver
-              ? tint(STAGE_COLOR[stage], stage === "Lost" ? 85 : 42)
-              : columnTint(stage),
-          }}
+          style={{ background: columnTint(stage, snapshot.isDraggingOver) }}
         >
           <header className="px-1.5 pb-2.5">
             <div className="flex items-center gap-[7px]">
@@ -37,7 +33,7 @@ export function PipelineColumn({ stage, cards, onAdd }: Props) {
                 aria-label={`Add a deal to ${stage}`}
                 title="Add deal"
                 onClick={() => onAdd(stage)}
-                className="ml-auto grid size-6 place-items-center rounded-[7px] bg-panel transition-colors hover:bg-ink hover:text-white"
+                className="ml-auto grid size-6 place-items-center rounded-[7px] bg-panel transition-colors hover:bg-inverse hover:text-on-inverse"
               >
                 <Plus aria-hidden className="size-[15px]" />
               </button>

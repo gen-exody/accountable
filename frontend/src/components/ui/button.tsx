@@ -8,13 +8,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-[#05c493]",
+        default: "bg-primary text-primary-foreground hover:bg-green-hover",
         outline:
           "border-input bg-panel hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost: "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        destructive: "bg-destructive text-white hover:bg-[#bb1039]",
+        destructive: "bg-alert text-white hover:bg-alert-hover",
         link: "text-link underline-offset-4 hover:underline",
       },
       size: {

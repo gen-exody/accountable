@@ -70,13 +70,13 @@ export function tip<T>(describe: (row: T) => { figure: string; name: string; mor
     if (!active || !row) return null;
     const { figure, name, more } = describe(row);
     return (
-      <div className="rounded-md bg-ink px-2.5 py-1.5 text-xs leading-snug whitespace-nowrap text-white">
+      <div className="rounded-md bg-inverse px-2.5 py-1.5 text-xs leading-snug whitespace-nowrap text-on-inverse">
         <p className="num text-[13px] font-semibold">{figure}</p>
-        <p className="text-mist">{name}</p>
-        {more && <p className="text-mist">{more}</p>}
+        <p className="text-on-inverse-2">{name}</p>
+        {more && <p className="text-on-inverse-2">{more}</p>}
       </div>
     );
   };
 }
 
-export const BAR_CURSOR = { fill: "rgb(7 59 76 / 0.05)", stroke: "none" };
+export const BAR_CURSOR = { fill: "var(--hover-band)", stroke: "none" };

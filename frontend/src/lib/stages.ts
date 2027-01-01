@@ -1,21 +1,22 @@
 import type { Deal, Stage, StageName } from "@/api/types";
 
-/** Each stage's color, the same everywhere. */
+/** Each stage's color, the same everywhere. The values are in `index.css`. */
 export const STAGE_COLOR: Record<StageName, string> = {
-  New: "#06D6A0",
-  Qualified: "#FFC145",
-  Proposal: "#F78C6B",
-  Negotiation: "#118AB2",
-  Won: "#073B4C",
-  Lost: "#CDD8DB",
+  New: "var(--stage-new)",
+  Qualified: "var(--stage-qualified)",
+  Proposal: "var(--stage-proposal)",
+  Negotiation: "var(--stage-negotiation)",
+  Won: "var(--stage-won)",
+  Lost: "var(--stage-lost)",
 };
 
-/** A color mixed with white. */
-export const tint = (color: string, percentage: number): string => `color-mix(in srgb, ${color} ${percentage}%, white)`;
+/** A color mixed with the panel's. The share is the name of the token that says how much of the color there is. */
+export const tint = (color: string, share: string): string =>
+  `color-mix(in srgb, ${color} var(${share}), var(--panel))`;
 
-/** The pale background of a stage's column on the pipeline. */
-export const columnTint = (stage: StageName): string =>
-  tint(STAGE_COLOR[stage], stage === "Won" ? 16 : stage === "Lost" ? 55 : 26);
+/** The background of a stage's column on the pipeline, which is stronger while a card is held over it. */
+export const columnTint = (stage: StageName, isUnderCard: boolean): string =>
+  tint(STAGE_COLOR[stage], `--stage-${stage.toLowerCase()}-column${isUnderCard ? "-over" : ""}`);
 
 export const STAGE_ORDER = Object.keys(STAGE_COLOR) as StageName[];
 

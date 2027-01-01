@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { AppShell } from "@/components/AppShell";
 import { show } from "@/test-app";
 
@@ -46,5 +46,25 @@ describe("the navigation (A1)", () => {
     await userEvent.click(screen.getByRole("link", { name: "Pipeline" }));
     expect(router.state.location.pathname).toBe("/pipeline");
     expect(current()).toEqual(["Pipeline"]);
+  });
+});
+
+describe("the button that switches the mode (A10)", () => {
+  beforeEach(() => document.documentElement.classList.remove("dark"));
+  const button = () => screen.getByRole("button", { name: /mode$/ });
+
+  it("names the mode it switches to, before and after a click", async () => {
+    open("/");
+    expect(button().textContent).toBe("Dark mode");
+    await userEvent.click(button());
+    expect(button().textContent).toBe("Light mode");
+    await userEvent.click(button());
+    expect(button().textContent).toBe("Dark mode");
+  });
+
+  it("says Light mode from the start on a page that opens in dark mode", () => {
+    document.documentElement.classList.add("dark");
+    open("/");
+    expect(button().textContent).toBe("Light mode");
   });
 });

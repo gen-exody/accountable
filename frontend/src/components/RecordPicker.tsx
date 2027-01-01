@@ -57,7 +57,7 @@ export function RecordPicker(props: Props) {
         type="button"
         role="combobox"
         aria-expanded={isOpen}
-        className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-panel pr-2.5 pl-3 text-left text-sm aria-invalid:border-alert"
+        className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-panel pr-2.5 pl-3 text-left text-sm aria-invalid:border-alert-ink"
       >
         <span className={cn("truncate", !picked && "text-ink-2")}>{picked ?? noneLabel}</span>
         <ChevronsUpDown aria-hidden className="size-4 flex-none text-ink-2" />

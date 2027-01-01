@@ -3,8 +3,6 @@ import type { MonthFigure } from "@/api/types";
 import { AXIS, BRIEF, ChartPanel, FILL, MONTH_AXIS, tip } from "@/components/dashboard/ChartPanel";
 import { money, month, shortMoney } from "@/lib/format";
 
-const GREEN_INK = "#037D5D";
-
 const Tip = tip<MonthFigure>((row) => ({ figure: money(row.revenue_cents), name: month(row.month, true) }));
 
 /** Every other month, ending with this one. */
@@ -17,7 +15,7 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
   const lastPoint = ({ cx, cy, index, payload }: DotItemDotProps) =>
     index === months.length - 1 ? (
       <g key="last">
-        <circle cx={cx} cy={cy} r={5} fill={GREEN_INK} stroke="#FFFFFF" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={5} fill="var(--green-ink)" stroke="var(--panel)" strokeWidth={2} />
         <text className="strong" x={Number(cx) + 4} y={Number(cy) - 12} textAnchor="end">
           {shortMoney(payload.revenue_cents)}
         </text>
@@ -52,14 +50,14 @@ export function RevenueChart({ months }: { months: MonthFigure[] }) {
           {...BRIEF}
           type="linear"
           dataKey="revenue_cents"
-          stroke={GREEN_INK}
+          stroke="var(--green-ink)"
           strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
-          fill="#CDF7EC"
+          fill="var(--revenue-fill)"
           fillOpacity={1}
           dot={lastPoint}
-          activeDot={{ r: 5, fill: GREEN_INK, stroke: "#FFFFFF", strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: "var(--green-ink)", stroke: "var(--panel)", strokeWidth: 2 }}
         />
       </AreaChart>
     </ChartPanel>

@@ -86,7 +86,7 @@ export function Field({ label, error, note, className, children }: FieldProps) {
       </div>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": described })}
       {error && (
-        <p id={errorId} className="text-[13px] font-medium text-alert">
+        <p id={errorId} className="text-[13px] font-medium text-alert-ink">
           {error}
         </p>
       )}

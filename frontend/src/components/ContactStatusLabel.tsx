@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 const STYLE: Record<ContactStatus, string> = {
   Lead: "bg-secondary text-ink",
-  Qualified: "bg-[#ffeccb] text-ink",
-  Customer: "bg-[#cdf7ec] text-ink",
+  Qualified: "bg-qualified text-ink",
+  Customer: "bg-customer text-ink",
 };
 
 export function ContactStatusLabel({ status }: { status: ContactStatus }) {

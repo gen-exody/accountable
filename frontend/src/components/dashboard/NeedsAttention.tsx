@@ -80,7 +80,7 @@ const ROW = "grid grid-cols-[20px_minmax(0,1fr)] gap-[11px] py-[7px] leading-[1.
 const META = "mt-0.5 flex justify-between gap-2 text-[12.5px]";
 
 const DueDate = ({ date: due, isOverdue }: { date: string; isOverdue: boolean }) => (
-  <span className={cn("num flex-none text-[12px]", isOverdue ? "font-semibold text-alert" : "text-ink-2")}>
+  <span className={cn("num flex-none text-[12px]", isOverdue ? "font-semibold text-alert-ink" : "text-ink-2")}>
     {date(due)}
   </span>
 );
@@ -111,7 +111,7 @@ function FollowUpRow({ activity, due, onChange }: { activity: ActivityEntry; due
 function LateDealRow({ deal, due }: { deal: Deal; due: ReactNode }) {
   return (
     <li className={ROW}>
-      <CircleAlert aria-hidden className="size-5 text-alert" />
+      <CircleAlert aria-hidden className="size-5 text-alert-ink" />
       <div className="min-w-0">
         <p className="wrap-anywhere">
           <Link to={`/deals/${deal.id}`} className="font-bold underline-offset-3 hover:underline">

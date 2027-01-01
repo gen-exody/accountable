@@ -24,8 +24,8 @@ export const DealCard = memo(function DealCard({ deal, index }: { deal: Deal; in
             ...(snapshot.isDropAnimating && { transitionDuration: "0.2s" }),
           }}
           className={cn(
-            "mb-[7px] block cursor-grab rounded-[9px] bg-panel px-[11px] pt-[9px] pb-2.5 leading-[1.35] -outline-offset-2",
-            snapshot.isDragging && "shadow-xl shadow-ink/30",
+            "mb-[7px] block cursor-grab rounded-[9px] px-[11px] pt-[9px] pb-2.5 leading-[1.35] -outline-offset-2",
+            snapshot.isDragging ? "bg-raised shadow-xl shadow-shadow/30" : "bg-panel",
           )}
         >
           <span className="block text-[13px] font-semibold wrap-anywhere">{deal.name}</span>
@@ -35,7 +35,10 @@ export const DealCard = memo(function DealCard({ deal, index }: { deal: Deal; in
             {deal.is_late && <LateBadge />}
           </span>
           <span className="num mt-[7px] grid grid-cols-[1fr_34px] items-center gap-2 text-right text-[12px]">
-            <span className="block h-1.5 overflow-hidden rounded-[3px]" style={{ background: tint(color, 26) }}>
+            <span
+              className="block h-1.5 overflow-hidden rounded-[3px]"
+              style={{ background: tint(color, "--probability-rest") }}
+            >
               <span className="block h-full" style={{ width: percent(deal.probability), background: color }} />
             </span>
             {percent(deal.probability)}

@@ -35,7 +35,7 @@ function StageBar({ x, y, width, height, payload, isActive }: BarShapeProps) {
       <clipPath id={clip}>
         <path d={bar} />
       </clipPath>
-      <path d={bar} style={{ fill: tint(color, 28) }} />
+      <path d={bar} style={{ fill: tint(color, "--total-rest") }} />
       <rect x={x} y={base - expected} width={width} height={expected} fill={color} clipPath={`url(#${clip})`} />
     </g>
   );
