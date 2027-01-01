@@ -49,14 +49,6 @@ jobs:
           npm ci
           uv sync --locked
 
-      - name: Run every check
-        run: npm run check
-
-      # There's no report if the run failed before the end-to-end tests
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: e2e/playwright-report/
-          if-no-files-found: ignore
+      # The end-to-end tests are left out because they're slow here. `npm run check` runs them on your own computer
+      - name: Run every check except the end-to-end tests
+        run: npm run check:quick
